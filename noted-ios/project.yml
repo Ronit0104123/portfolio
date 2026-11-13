@@ -1,0 +1,80 @@
+# Generate the Xcode project with:  brew install xcodegen && xcodegen
+# Then open Noted.xcodeproj. Re-run `xcodegen` whenever you add or remove files.
+name: Noted
+options:
+  bundleIdPrefix: com.ronitjain
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    # Paste your 10-character Team ID (developer.apple.com → Membership) here:
+    DEVELOPMENT_TEAM: ""
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_PREVIEWS: YES
+
+targets:
+  Noted:
+    type: application
+    platform: iOS
+    sources:
+      - Noted
+      - Shared
+    info:
+      path: Noted/Info.plist
+      properties:
+        CFBundleDisplayName: Noted
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.finance
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        LSApplicationQueriesSchemes: [shortcuts]
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ronitjain.noted
+            CFBundleURLSchemes: [noted]
+    entitlements:
+      path: Noted/Noted.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ronitjain.noted]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ronitjain.noted
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: NotedWidgets
+    scheme: {}
+
+  NotedWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - NotedWidgets
+      - Shared
+    info:
+      path: NotedWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Noted
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: NotedWidgets/NotedWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ronitjain.noted]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ronitjain.noted.widgets
+        SKIP_INSTALL: YES

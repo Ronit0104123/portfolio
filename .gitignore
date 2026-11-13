@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Xcode (noted-ios)
+noted-ios/*.xcodeproj/
+xcuserdata/
+DerivedData/
