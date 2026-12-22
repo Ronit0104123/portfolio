@@ -34,6 +34,18 @@ export const projects = [
     live: "https://startup-copilot-xi.vercel.app",
   },
   {
+    name: "PageLead",
+    year: "2026",
+    subtitle: "Website chatbot for lead generation",
+    summary:
+      "Paste a website URL and get an embeddable chatbot that answers visitors from your content and captures leads.",
+    details:
+      "I built it as a multi-tenant RAG product. Crawled HTML, PDF and DOCX content goes into pgvector for retrieval, with FastAPI and LangChain on the backend, Next.js on the frontend and Supabase for auth and data.",
+    tags: ["FastAPI", "Next.js", "LangChain", "pgvector", "Supabase"],
+    github: "https://github.com/Ronit0104123/Conversa",
+    live: "https://conversa-tawny.vercel.app",
+  },
+  {
     name: "Vouch",
     year: "2026",
     subtitle: "Portable performance reviews",

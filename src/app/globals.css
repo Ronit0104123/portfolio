@@ -210,7 +210,7 @@ p a {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 22px;
   align-items: start;
 }
@@ -231,6 +231,9 @@ p a {
 }
 article:first-child .cover {
   background-color: #cbc2f6;
+}
+article:nth-child(2) .cover {
+  background-color: #ffc3a6;
 }
 article:last-child .cover {
   background-color: #b7d6bc;

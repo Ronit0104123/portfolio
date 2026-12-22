@@ -39,7 +39,7 @@ function Socials() {
   );
 }
 
-function Cover({ index }: { index: number }) {
+function Cover({ name }: { name: string }) {
   return (
     <svg
       viewBox="0 0 520 210"
@@ -47,7 +47,29 @@ function Cover({ index }: { index: number }) {
       fill="none"
       stroke="currentColor"
     >
-      {index === 1 ? (
+      {name === "PageLead" ? (
+        <g strokeWidth="2.5">
+          <rect
+            x="112"
+            y="30"
+            width="220"
+            height="150"
+            rx="12"
+            fill="#fffbed"
+          />
+          <path d="M112 60h220M136 88h130M136 110h160M136 132h100" />
+          <path
+            fill="#22221f"
+            d="M270 92h130a12 12 0 0 1 12 12v52a12 12 0 0 1-12 12h-18v24l-30-24h-82a12 12 0 0 1-12-12v-52a12 12 0 0 1 12-12Z"
+          />
+          <path
+            stroke="#fffaed"
+            strokeWidth="11"
+            strokeLinecap="round"
+            d="M303 130h.1M335 130h.1M367 130h.1"
+          />
+        </g>
+      ) : name === "JustExecute" ? (
         [0, 1, 2].map((i) => (
           <g
             key={i}
@@ -192,10 +214,10 @@ export default function Home() {
             <PromptTest />
           </article>
           <div className="cards">
-            {projects.map((p, i) => (
+            {projects.map((p) => (
               <article key={p.name}>
                 <div className="cover">
-                  <Cover index={i + 1} />
+                  <Cover name={p.name} />
                 </div>
                 <div className="inner">
                   <small>{p.year}</small>
