@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons";
 import { PromptTest } from "@/components/PromptTest";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Desk } from "@/components/play/Desk";
 import { ProjectToy } from "@/components/play/ProjectToy";
 import { JobToy } from "@/components/play/JobToy";
@@ -64,13 +65,16 @@ export default function Home() {
             Ronit Jain
           </a>
           <nav>{links}</nav>
-          <a
-            className="btn resume"
-            href={profile.resumeUrl}
-            download="Ronit-Jain-Resume.pdf"
-          >
-            Resume <Download size={16} />
-          </a>
+          <div className="tools">
+            <ThemeToggle />
+            <a
+              className="btn resume"
+              href={profile.resumeUrl}
+              download="Ronit-Jain-Resume.pdf"
+            >
+              Resume <Download size={16} />
+            </a>
+          </div>
           <details className="mobile">
             <summary aria-label="Navigation">
               <Menu />

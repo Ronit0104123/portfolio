@@ -3,11 +3,11 @@
   position: relative;
   min-width: 0;
   padding: 16px 18px 12px;
-  border: 2.5px solid #191916;
+  border: 2.5px solid var(--ink);
   border-radius: 22px;
   background: #ece8dc radial-gradient(#19191622 1px, transparent 1.4px) 0 0 /
     9px 9px;
-  box-shadow: 8px 8px 0 #191916;
+  box-shadow: 8px 8px 0 var(--shadow, #191916);
   transition: background-color 0.4s;
 }
 .rig.night {
@@ -43,12 +43,12 @@
 }
 .rig-bar button[aria-pressed="true"] {
   background: #ffd23f;
-  border-color: #191916;
+  border-color: var(--ink);
   color: #191916;
 }
 .crt {
   background: #faf6e9;
-  border: 3px solid #191916;
+  border: 3px solid var(--ink);
   border-radius: 20px;
   padding: 13px 13px 9px;
 }
@@ -58,7 +58,7 @@
   height: clamp(200px, 30vh, 260px);
   padding: 10px 14px;
   border-radius: 16px / 22px;
-  border: 3px solid #191916;
+  border: 3px solid var(--ink);
   background: #20211e
     repeating-linear-gradient(#ffffff06 0 1px, transparent 1px 4px);
   color: #e9e6da;
@@ -151,7 +151,7 @@
   gap: 6px;
   height: 28px;
   padding: 0 10px;
-  border: 2px solid #191916;
+  border: 2px solid var(--ink);
   border-radius: 7px;
   font:
     600 12px ui-monospace,
@@ -166,7 +166,7 @@
   height: 7px;
   margin-left: auto;
   border-radius: 5px;
-  background: #191916;
+  background: var(--ink);
 }
 .chips {
   display: flex;
@@ -177,9 +177,9 @@
 }
 .chips button {
   padding: 3px 10px;
-  border: 1.5px solid #191916;
+  border: 1.5px solid var(--ink);
   border-radius: 20px;
-  background: #fffefa;
+  background: var(--paper);
   font:
     12px ui-monospace,
     monospace;
@@ -188,7 +188,7 @@
   display: grid;
   gap: 6px;
   padding: 9px 9px 12px;
-  border: 2.5px solid #191916;
+  border: 2.5px solid var(--ink);
   border-radius: 12px;
   background: #d6cebb;
 }
@@ -202,7 +202,7 @@
   min-width: 0;
   max-width: 46px;
   height: 31px;
-  border: 1.5px solid #191916;
+  border: 1.5px solid var(--ink);
   border-radius: 6px;
   background: #faf6e9;
   box-shadow: 0 4px 0 #191916;
@@ -248,7 +248,7 @@
   width: 70px;
   height: 77px;
   overflow: visible;
-  stroke: #191916;
+  stroke: var(--ink);
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -314,9 +314,9 @@
   gap: 12px;
   min-width: 0;
   padding: 18px;
-  border: 2.5px solid #191916;
+  border: 2.5px solid var(--ink);
   border-radius: 16px;
-  background: #fffefa;
+  background: var(--paper);
   box-shadow: 6px 6px 0 var(--pop);
 }
 .cover b,
@@ -340,16 +340,16 @@
 .options button,
 .go {
   padding: 5px 10px;
-  border: 1.5px solid #191916;
+  border: 1.5px solid var(--ink);
   border-radius: 8px;
-  background: #fffefa;
+  background: var(--paper);
   text-align: left;
 }
 .options button[aria-pressed="true"],
 .options .hot,
 .go {
-  background: #191916;
-  color: #fffaf0;
+  background: var(--ink);
+  color: var(--paper);
 }
 .go {
   align-self: flex-start;
@@ -365,9 +365,9 @@
 .stages i {
   flex: 1;
   padding: 6px;
-  border: 1.5px solid #191916;
+  border: 1.5px solid var(--ink);
   border-radius: 7px;
-  background: #fffaed;
+  background: var(--paper);
   text-align: center;
   font-style: normal;
   transition: transform 0.3s;
@@ -381,8 +381,8 @@
 .stages .done,
 .belt .done,
 .trace .done {
-  background: #191916;
-  color: #fffaf0;
+  background: var(--ink);
+  color: var(--paper);
 }
 .bubbles {
   display: flex;
@@ -397,13 +397,13 @@
   max-width: 88%;
   padding: 5px 9px;
   border-radius: 10px;
-  background: #fffefa;
+  background: var(--paper);
   animation: pop 0.25s;
 }
 .bubbles .me {
   align-self: flex-end;
-  background: #191916;
-  color: white;
+  background: var(--ink);
+  color: var(--paper);
 }
 @keyframes pop {
   from {
@@ -419,12 +419,12 @@
 }
 .trait button {
   height: 22px;
-  border: 1.5px solid #191916;
+  border: 1.5px solid var(--ink);
   border-radius: 5px;
-  background: #fffaed;
+  background: var(--paper);
 }
 .trait button[aria-pressed="true"] {
-  background: #191916;
+  background: var(--ink);
 }
 .job {
   display: grid;
@@ -442,7 +442,7 @@
 .job + .job {
   margin-top: 44px;
   padding-top: 44px;
-  border-top: 1px dashed #cccac1;
+  border-top: 1px dashed var(--color-border);
 }
 .job strong {
   display: block;
@@ -493,7 +493,7 @@
   gap: 3px;
   min-height: 46px;
   padding: 4px;
-  border: 1.5px solid #191916;
+  border: 1.5px solid var(--ink);
   border-radius: 8px;
   text-align: center;
   font-size: 12px;
@@ -511,12 +511,12 @@
   width: 100%;
 }
 .graph line {
-  stroke: #191916;
+  stroke: var(--ink);
   stroke-width: 1.5;
 }
 .graph circle {
-  fill: #fffaed;
-  stroke: #191916;
+  fill: var(--paper);
+  stroke: var(--ink);
   stroke-width: 2;
 }
 .graph text {
@@ -564,7 +564,7 @@
 @media (max-width: 480px) {
   .rig {
     padding: 12px 9px;
-    box-shadow: 5px 5px 0 #191916;
+    box-shadow: 5px 5px 0 var(--shadow, #191916);
   }
   .rig-bar span {
     display: none;
@@ -589,4 +589,39 @@
   .confetti {
     display: none;
   }
+}
+
+/* The computer is beige hardware in both themes. */
+.crt,
+.keyboard {
+  --ink: #191916;
+  --paper: #fffefa;
+  color: #191916;
+}
+.crt button:hover,
+.keyboard button:hover {
+  color: #cb400e !important;
+}
+.stages .busy,
+.belt .busy,
+.trace .busy {
+  color: #191916;
+}
+.graph text {
+  fill: var(--ink);
+}
+.graph .more text,
+.graph .open text {
+  fill: #191916;
+}
+.thing svg {
+  stroke: var(--ink);
+}
+:root[data-theme="dark"] .rig {
+  --shadow: #000;
+  background-color: #25252a;
+  background-image: radial-gradient(#ffffff14 1px, transparent 1.4px);
+}
+:root[data-theme="dark"] .rig.night {
+  background-color: #1b1a26;
 }
