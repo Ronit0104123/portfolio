@@ -97,9 +97,10 @@ section {
 }
 .hero {
   display: grid;
-  grid-template-columns: 48% 52%;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  gap: 5%;
   align-items: center;
-  padding: clamp(56px, 5.5vw, 85px) 0;
+  padding: 34px 0 48px;
 }
 .location,
 small {
@@ -151,7 +152,7 @@ section[id] h2:before {
   color: var(--color-accent);
 }
 .hero h2 {
-  font-size: clamp(23px, 2.05vw, 30px);
+  font-size: clamp(20px, 1.75vw, 26px);
   letter-spacing: -0.038em;
   font-weight: 560;
   margin: 0;
@@ -187,15 +188,6 @@ p a {
 .socials a:hover {
   transform: translateY(-3px);
 }
-.desk {
-  width: 100%;
-  overflow: visible;
-}
-.wave {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pulse 1.3s infinite alternate ease-in-out;
-}
 @keyframes pulse {
   0%,
   100% {
@@ -226,8 +218,6 @@ p a {
     linear-gradient(#1919160d 1px, transparent 1px),
     linear-gradient(90deg, #1919160d 1px, transparent 1px);
   background-size: 22px 22px;
-  padding: 2% 0;
-  overflow: hidden;
 }
 article:first-child .cover {
   background-color: #cbc2f6;
@@ -237,12 +227,6 @@ article:nth-child(2) .cover {
 }
 article:last-child .cover {
   background-color: #b7d6bc;
-}
-.cover svg {
-  transition: transform 0.4s;
-}
-article:hover .cover svg {
-  transform: scale(1.07);
 }
 .inner {
   padding: 23px;
@@ -372,10 +356,6 @@ footer {
     padding: 48px 0 24px;
     gap: 22px;
   }
-  .desk {
-    max-width: 500px;
-    margin: auto;
-  }
   .hero p {
     max-width: 510px;
     margin: 14px 0 24px;
@@ -428,9 +408,6 @@ footer {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wave {
-    animation: none;
-  }
   * {
     transition: none !important;
   }

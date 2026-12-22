@@ -8,7 +8,9 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons";
 import { PromptTest } from "@/components/PromptTest";
-import { Workstation } from "@/components/Workstation";
+import { Desk } from "@/components/play/Desk";
+import { ProjectToy } from "@/components/play/ProjectToy";
+import { JobToy } from "@/components/play/JobToy";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import {
   nav,
@@ -39,74 +41,6 @@ function Socials() {
   );
 }
 
-function Cover({ name }: { name: string }) {
-  return (
-    <svg
-      viewBox="0 0 520 210"
-      aria-hidden="true"
-      fill="none"
-      stroke="currentColor"
-    >
-      {name === "PageLead" ? (
-        <g strokeWidth="2.5">
-          <rect
-            x="112"
-            y="30"
-            width="220"
-            height="150"
-            rx="12"
-            fill="#fffbed"
-          />
-          <path d="M112 60h220M136 88h130M136 110h160M136 132h100" />
-          <path
-            fill="#22221f"
-            d="M270 92h130a12 12 0 0 1 12 12v52a12 12 0 0 1-12 12h-18v24l-30-24h-82a12 12 0 0 1-12-12v-52a12 12 0 0 1 12-12Z"
-          />
-          <path
-            stroke="#fffaed"
-            strokeWidth="11"
-            strokeLinecap="round"
-            d="M303 130h.1M335 130h.1M367 130h.1"
-          />
-        </g>
-      ) : name === "JustExecute" ? (
-        [0, 1, 2].map((i) => (
-          <g
-            key={i}
-            transform={`translate(260 ${137 - i * 36})`}
-            strokeWidth="2.5"
-          >
-            <path fill="#22221f" d="M-105 0v11L0 62l105 -51V0Z" />
-            <path
-              fill={i === 2 ? "#fffaed" : "#c2b6fb"}
-              d="M-105 0L0 -51L105 0L0 51Z"
-            />
-            {i === 2 && (
-              <path strokeWidth="6" d="M-30 14L30 -14M-10 -14h40v20" />
-            )}
-          </g>
-        ))
-      ) : (
-        <g transform="translate(260 105)" strokeWidth="2.5">
-          {[-24, 0, 24].map((i) => (
-            <rect
-              key={i}
-              transform={`rotate(${i})`}
-              x="-60"
-              y="-70"
-              width="120"
-              height="140"
-              rx="10"
-              fill="#fffbed"
-            />
-          ))}
-          <circle r="34" fill="#b6d3ad" />
-          <path strokeWidth="6" d="M-18 0l13 13 23 -26" />
-        </g>
-      )}
-    </svg>
-  );
-}
 export default function Home() {
   const links = nav.map((n) => (
     <a key={n.href} href={n.href}>
@@ -172,7 +106,7 @@ export default function Home() {
             </div>
             <Socials />
           </div>
-          <Workstation />
+          <Desk />
         </section>
         <section id="projects">
           <h2>Selected projects</h2>
@@ -217,7 +151,7 @@ export default function Home() {
             {projects.map((p) => (
               <article key={p.name}>
                 <div className="cover">
-                  <Cover name={p.name} />
+                  <ProjectToy name={p.name} />
                 </div>
                 <div className="inner">
                   <small>{p.year}</small>
@@ -251,20 +185,19 @@ export default function Home() {
         <section id="experience">
           <h2>Experience</h2>
           {experience.map((e) => (
-            <article className="row" key={e.org}>
+            <article className="job" key={e.org}>
               <div>
                 <h3>{e.org}</h3>
                 <small>
-                  {e.period}
-                  <br />
-                  {e.location}
+                  {e.period} · {e.location}
                 </small>
-              </div>
-              <div>
                 <strong>{e.role}</strong>
                 {e.bullets.map((b) => (
                   <p key={b}>{b}</p>
                 ))}
+              </div>
+              <div className="toy">
+                <JobToy org={e.org} />
               </div>
             </article>
           ))}

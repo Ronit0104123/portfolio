@@ -1,0 +1,592 @@
+/* The desk */
+.rig {
+  position: relative;
+  min-width: 0;
+  padding: 16px 18px 12px;
+  border: 2.5px solid #191916;
+  border-radius: 22px;
+  background: #ece8dc radial-gradient(#19191622 1px, transparent 1.4px) 0 0 /
+    9px 9px;
+  box-shadow: 8px 8px 0 #191916;
+  transition: background-color 0.4s;
+}
+.rig.night {
+  background-color: #2b2a35;
+}
+.rig button {
+  touch-action: manipulation;
+}
+.rig-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.rig-bar span {
+  text-align: center;
+}
+.rig.night .rig-bar,
+.rig.night .thing span {
+  color: #ece8dc;
+}
+.rig-bar button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 20px;
+}
+.rig-bar button[aria-pressed="true"] {
+  background: #ffd23f;
+  border-color: #191916;
+  color: #191916;
+}
+.crt {
+  background: #faf6e9;
+  border: 3px solid #191916;
+  border-radius: 20px;
+  padding: 13px 13px 9px;
+}
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: clamp(200px, 30vh, 260px);
+  padding: 10px 14px;
+  border-radius: 16px / 22px;
+  border: 3px solid #191916;
+  background: #20211e
+    repeating-linear-gradient(#ffffff06 0 1px, transparent 1px 4px);
+  color: #e9e6da;
+  font:
+    13px/1.55 ui-monospace,
+    "Courier New",
+    monospace;
+  cursor: text;
+  transition: filter 0.3s;
+}
+.rig.night .screen {
+  box-shadow: 0 0 45px #ff602877;
+}
+.screen.off {
+  filter: brightness(0);
+}
+.waveform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 38px;
+  flex: none;
+}
+.waveform i {
+  width: 4px;
+  border-radius: 3px;
+  background: #ff6028;
+  animation: pulse 1.3s infinite alternate ease-in-out;
+}
+.waveform.wired i {
+  animation-duration: 0.6s;
+}
+.waveform.talking i {
+  animation-duration: 0.22s;
+  background: #ffd23f;
+}
+.log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.log .you {
+  color: #ff9766;
+}
+.snake {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.snake div {
+  font-size: 11px;
+}
+.snake svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 1px dashed #ffffff33;
+}
+.prompt {
+  display: flex;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #ffffff22;
+  color: #ff9766;
+}
+.prompt input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: #fffaf0;
+  /* 16px stops iOS zooming the page on focus. */
+  font-size: 16px;
+}
+.screen:focus-within {
+  border-color: #ff6028;
+}
+.chin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 9px;
+}
+.chin button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 2px solid #191916;
+  border-radius: 7px;
+  font:
+    600 12px ui-monospace,
+    monospace;
+}
+.chin .power[aria-pressed="true"] {
+  background: #ff6028;
+}
+.chin i {
+  flex: 1;
+  max-width: 110px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 5px;
+  background: #191916;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0;
+}
+.chips button {
+  padding: 3px 10px;
+  border: 1.5px solid #191916;
+  border-radius: 20px;
+  background: #fffefa;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.keyboard {
+  display: grid;
+  gap: 6px;
+  padding: 9px 9px 12px;
+  border: 2.5px solid #191916;
+  border-radius: 12px;
+  background: #d6cebb;
+}
+.keyboard > div {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.key {
+  flex: 1;
+  min-width: 0;
+  max-width: 46px;
+  height: 31px;
+  border: 1.5px solid #191916;
+  border-radius: 6px;
+  background: #faf6e9;
+  box-shadow: 0 4px 0 #191916;
+  font:
+    13px ui-monospace,
+    monospace;
+  text-transform: uppercase;
+}
+.key.wide {
+  flex: 1.5;
+  max-width: 64px;
+}
+.key.space {
+  flex: 5;
+  max-width: 250px;
+}
+.key.enter {
+  flex: 2;
+  max-width: 110px;
+  background: #ff6028;
+}
+.key:active,
+.key.down {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 #191916;
+  background: #ff9766;
+}
+.things {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+.thing {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.thing svg {
+  width: 70px;
+  height: 77px;
+  overflow: visible;
+  stroke: #191916;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.thing.mug {
+  position: relative;
+  z-index: 5;
+  cursor: grab;
+  touch-action: none !important;
+}
+.liquid {
+  transition: all 0.5s;
+}
+.leaf {
+  transition: transform 0.4s;
+}
+.steam {
+  stroke: #8d8b80;
+  animation: steam 1.8s infinite ease-in-out;
+}
+@keyframes steam {
+  50% {
+    opacity: 0.25;
+    transform: translateY(-5px);
+  }
+}
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -14px;
+  width: 8px;
+  height: 14px;
+  animation: fall 1.8s ease-in forwards;
+}
+@keyframes fall {
+  to {
+    top: 105%;
+    transform: rotate(620deg);
+  }
+}
+
+/* Toys inside project cards and jobs */
+.cover,
+.toy {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.cover {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  height: 250px;
+  padding: 14px;
+}
+.toy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px;
+  border: 2.5px solid #191916;
+  border-radius: 16px;
+  background: #fffefa;
+  box-shadow: 6px 6px 0 var(--pop);
+}
+.cover b,
+.toy b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cover em,
+.toy em {
+  margin-left: auto;
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.options button,
+.go {
+  padding: 5px 10px;
+  border: 1.5px solid #191916;
+  border-radius: 8px;
+  background: #fffefa;
+  text-align: left;
+}
+.options button[aria-pressed="true"],
+.options .hot,
+.go {
+  background: #191916;
+  color: #fffaf0;
+}
+.go {
+  align-self: flex-start;
+}
+.go:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.stages {
+  display: flex;
+  gap: 6px;
+}
+.stages i {
+  flex: 1;
+  padding: 6px;
+  border: 1.5px solid #191916;
+  border-radius: 7px;
+  background: #fffaed;
+  text-align: center;
+  font-style: normal;
+  transition: transform 0.3s;
+}
+.stages .busy,
+.belt .busy,
+.trace .busy {
+  background: #ffd23f;
+  transform: translateY(-5px);
+}
+.stages .done,
+.belt .done,
+.trace .done {
+  background: #191916;
+  color: #fffaf0;
+}
+.bubbles {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.bubbles span {
+  max-width: 88%;
+  padding: 5px 9px;
+  border-radius: 10px;
+  background: #fffefa;
+  animation: pop 0.25s;
+}
+.bubbles .me {
+  align-self: flex-end;
+  background: #191916;
+  color: white;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.trait {
+  display: grid;
+  grid-template-columns: 1fr repeat(5, 24px);
+  align-items: center;
+  gap: 5px;
+}
+.trait button {
+  height: 22px;
+  border: 1.5px solid #191916;
+  border-radius: 5px;
+  background: #fffaed;
+}
+.trait button[aria-pressed="true"] {
+  background: #191916;
+}
+.job {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 440px);
+  gap: 7%;
+  align-items: center;
+  --pop: #ff6028;
+}
+.job:nth-of-type(2) {
+  --pop: #b9abf5;
+}
+.job:nth-of-type(3) {
+  --pop: #8fc79a;
+}
+.job + .job {
+  margin-top: 44px;
+  padding-top: 44px;
+  border-top: 1px dashed #cccac1;
+}
+.job strong {
+  display: block;
+  margin-top: 14px;
+  font-size: 20px;
+  letter-spacing: -0.025em;
+}
+.ring {
+  animation: ring 0.5s infinite alternate;
+  color: #ff6028;
+}
+@keyframes ring {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+.transcript {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-height: 92px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #20211e;
+  color: #e9e6da;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+.transcript .ok {
+  color: #a6e7be;
+}
+.trace,
+.belt {
+  display: flex;
+  gap: 8px;
+}
+.trace span,
+.belt span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 46px;
+  padding: 4px;
+  border: 1.5px solid #191916;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 12px;
+  transition: all 0.3s;
+}
+.effort i {
+  display: block;
+  height: 14px;
+  margin-top: 5px;
+  border-radius: 5px;
+  background: var(--color-accent);
+  transition: width 0.6s;
+}
+.graph {
+  width: 100%;
+}
+.graph line {
+  stroke: #191916;
+  stroke-width: 1.5;
+}
+.graph circle {
+  fill: #fffaed;
+  stroke: #191916;
+  stroke-width: 2;
+}
+.graph text {
+  text-anchor: middle;
+  font:
+    11px ui-monospace,
+    monospace;
+}
+.graph .node {
+  animation: pop 0.3s;
+}
+.graph .more,
+.graph .open {
+  cursor: pointer;
+}
+.graph .more circle {
+  fill: #b7d6bc;
+}
+.graph .open circle {
+  fill: #ff9766;
+}
+.graph .node:hover circle,
+.graph .node:focus-visible circle {
+  stroke-width: 4;
+}
+.brand svg {
+  transition: transform 0.45s;
+}
+.brand:hover svg {
+  transform: rotate(360deg);
+}
+
+@media (max-width: 1000px) {
+  .hero,
+  .job {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .rig {
+    width: 100%;
+    max-width: 640px;
+    margin: auto;
+  }
+}
+@media (max-width: 480px) {
+  .rig {
+    padding: 12px 9px;
+    box-shadow: 5px 5px 0 #191916;
+  }
+  .rig-bar span {
+    display: none;
+  }
+  .keyboard {
+    padding: 7px 5px 10px;
+  }
+  .keyboard > div {
+    gap: 3px;
+  }
+  .key {
+    height: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .waveform i,
+  .steam,
+  .ring,
+  .confetti i {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}
