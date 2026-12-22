@@ -265,16 +265,6 @@ export default function Home() {
                 {e.bullets.map((b) => (
                   <p key={b}>{b}</p>
                 ))}
-                {e.org === "GSoC '25 (IHR)" && (
-                  <div className="links">
-                    <a href="https://github.com/InternetHealthReport/iyp-browser/pull/8">
-                      Node expansion PR <ArrowUpRight size={16} />
-                    </a>
-                    <a href="https://github.com/InternetHealthReport/iyp-browser/pull/10">
-                      Rendering fix PR <ArrowUpRight size={16} />
-                    </a>
-                  </div>
-                )}
               </div>
             </article>
           ))}
