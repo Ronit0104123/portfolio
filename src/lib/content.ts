@@ -68,8 +68,8 @@ export const experience = [
     ],
   },
   {
-    org: "Internet Health Report",
-    role: "Google Summer of Code 2025 Contributor",
+    org: "GSoC '25 (IHR)",
+    role: "Contributor, Internet Health Report",
     period: "May 2025 – Aug 2025",
     location: "Remote",
     bullets: [
