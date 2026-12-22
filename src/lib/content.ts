@@ -1,137 +1,71 @@
-// ─────────────────────────────────────────────────────────────────────────
-// SITE CONTENT — edit everything below, nothing else needs to change.
-// ─────────────────────────────────────────────────────────────────────────
-
 export const profile = {
   name: "Ronit Jain",
-  handle: "ronit",
   role: "Forward Deployed Engineer",
-  tagline:
-    "I build AI agents that hold real conversations: enterprise voice agents at Gnani.ai, and RAG products on the side.",
   location: "Bengaluru, India",
-  availability: "Building voice agents @ Gnani.ai",
-  bio: [
-    "I'm a Forward Deployed Engineer at Gnani.ai, building conversational AI for enterprise use cases. Before that I built AI agents at 100x and was a Google Summer of Code 2025 contributor to the Internet Health Report.",
-    "I graduated from BITS Pilani, Goa with a B.E. in Electronics & Instrumentation. On the side I ship AI products end to end (RAG chatbots, a startup-validation engine, a credit score for engineers) and write about AI, startups, and software for 4,000+ followers on LinkedIn.",
-  ],
+  tagline:
+    "I build and deploy voice AI at Gnani.ai for telecom and finance teams. Explore my work on multilingual calls, AI evaluations and backend systems.",
   resumeUrl: "/resume.pdf",
   sourceUrl: "https://github.com/Ronit0104123/portfolio",
 };
-
 export const socials = {
   github: "https://github.com/Ronit0104123",
   twitter: "https://x.com/ronitj0104",
   linkedin: "https://www.linkedin.com/in/ronit-jain0104/",
   email: "ronitj0104@gmail.com",
 };
-
-// Short at-a-glance facts shown under the hero headline.
-export const facts = [
-  { label: "Now", value: "Forward Deployed Engineer, Gnani.ai" },
-  { label: "Before", value: "AI agents at 100x · GSoC 2025" },
-  { label: "Studied", value: "BITS Pilani, Goa" },
-  { label: "Writes", value: "4,000+ followers on LinkedIn" },
-];
-
-export type SkillGroup = { category: string; items: string[] };
-
-export const skills: SkillGroup[] = [
-  {
-    category: "languages",
-    items: ["JavaScript", "Python", "C++", "SQL", "HTML", "CSS"],
-  },
-  {
-    category: "ai / ml",
-    items: ["LangChain", "LangGraph", "RAG", "Embeddings", "Qdrant", "Prompt Engineering"],
-  },
-  {
-    category: "frameworks",
-    items: ["React.js", "Node.js", "Express.js", "Vue.js", "Tailwind CSS"],
-  },
-  {
-    category: "data & tools",
-    items: ["PostgreSQL", "MongoDB", "Supabase", "Neo4j", "Firebase", "Git"],
-  },
-];
-
-export type Project = {
-  slug: string;
-  name: string;
-  description: string;
-  tags: string[];
-  year: string;
-  github?: string;
-  live?: string;
-  featured?: boolean;
+export const nav = ["Projects", "Experience", "About", "Contact"].map(
+  (label) => ({ label, href: "#" + label.toLowerCase() }),
+);
+export const conversa = {
+  name: "Conversa",
+  year: "Dec 2026",
 };
-
-export const projects: Project[] = [
+export const projects = [
   {
-    slug: "vouch",
-    name: "Vouch",
-    description:
-      "A portable performance record, basically a credit score for engineers. Employers submit reviews, a Hermes agent turns the free text into a 6-dimension Vouch Score (0–100), and employees control who sees it and can reply.",
-    tags: ["React", "Convex", "Hermes Agent", "Dodo Payments"],
-    year: "2026",
-    github: "https://github.com/Ronit0104123/Vouch",
-    live: "https://vouch-eta-ten.vercel.app",
-    featured: true,
-  },
-  {
-    slug: "conversa",
-    name: "Conversa",
-    description:
-      "Multi-tenant RAG SaaS for lead generation. Paste a website URL and get an embeddable chatbot that answers visitors from your indexed content and captures leads. Crawled HTML, PDFs and DOCX go into pgvector for retrieval.",
-    tags: ["FastAPI", "Next.js", "LangChain", "pgvector", "Supabase"],
-    year: "2026",
-    github: "https://github.com/Ronit0104123/Conversa",
-    live: "https://conversa-tawny.vercel.app",
-    featured: true,
-  },
-  {
-    slug: "justexecute",
     name: "JustExecute",
-    description:
-      "Turns a one-sentence startup idea into a market-validation report and a 90-day GTM plan in under 2 minutes. A 5-stage LangGraph state machine runs parallel Tavily searches, and 6 custom retrieval tools ground every claim in Reddit and HN evidence.",
+    year: "Dec 2025",
+    subtitle: "AI startup validation",
+    summary:
+      "Enter a one-sentence idea and get a market validation report and a 90-day go-to-market plan in under two minutes.",
+    details:
+      "I built a five-stage LangGraph pipeline that runs parallel Tavily searches and passes structured JSON between stages. Six LangChain tools retrieve supporting evidence from Reddit and Hacker News. Server-sent events stream progress, and Supabase Auth and Postgres handle quotas and guest trials.",
     tags: ["LangGraph", "Groq", "Tavily", "Node.js", "Supabase"],
-    year: "2025",
     github: "https://github.com/Ronit0104123/startup-copilot",
     live: "https://startup-copilot-xi.vercel.app",
-    featured: true,
+  },
+  {
+    name: "Vouch",
+    year: "2026",
+    subtitle: "Portable performance reviews",
+    summary:
+      "Engineers can share a record of their work across employers, control who sees reviews and respond to feedback.",
+    details:
+      "A Hermes agent reads each employer’s written feedback and scores it across six dimensions to produce a Vouch Score from 0 to 100.",
+    tags: ["React", "Convex", "Hermes Agent", "Dodo Payments"],
+    github: "https://github.com/Ronit0104123/Vouch",
+    live: "https://vouch-eta-ten.vercel.app",
   },
 ];
-
-export type ExperienceEntry = {
-  org: string;
-  role: string;
-  period: string;
-  location?: string;
-  bullets: string[];
-  tags?: string[];
-};
-
-export const experience: ExperienceEntry[] = [
+export const experience = [
   {
     org: "Gnani.ai",
-    role: "Forward Deployed Engineer",
+    role: profile.role,
     period: "Jun 2026 – Present",
-    location: "Bengaluru, India",
+    location: profile.location,
     bullets: [
-      "Developed enterprise voice agents with multi-language support.",
-      "Improved API integrations and call pipelines for conversational AI applications.",
-      "Won 2nd prize among all FDEs in Gnani.ai's company-wide Agent Hackathon.",
+      "I own delivery for voice agents handling collections and satellite TV calls. When clients reported voicemail detection errors, busy calls and repeated prompts, I traced and fixed issues across the Python backend, prompts and data flow.",
+      "I placed second among Forward Deployed Engineers in Gnani.ai’s company-wide Agent Hackathon.",
     ],
   },
   {
     org: "100x",
     role: "AI Agents Developer",
     period: "Aug 2025 – Dec 2025",
-    location: "Bengaluru, India",
+    location: profile.location,
     bullets: [
-      "Built AI agents for candidate sourcing, NetSuite workflows, and QA/UAT testing, cutting manual testing effort by 80%.",
-      "JavaScript-based automation, tuned for reliability over long-running executions.",
+      "I automated NetSuite procure-to-pay workflows, from creating purchase orders to processing vendor bills.",
+      "I built long-running JavaScript agents for candidate sourcing and QA and user acceptance testing. The testing agents reduced manual effort by 80%.",
     ],
-    tags: ["JavaScript", "AI Agents", "NetSuite"],
   },
   {
     org: "Internet Health Report",
@@ -139,39 +73,16 @@ export const experience: ExperienceEntry[] = [
     period: "May 2025 – Aug 2025",
     location: "Remote",
     bullets: [
-      "Enhanced IYP Browser, a Vue.js frontend for exploring a Neo4j graph: real-time node expansion, Cypher autocompletion, embeddable widgets, and accessibility visualizations with Plotly.js.",
+      "I extended IYP Browser, a Vue frontend for exploring a Neo4j graph, with real-time node expansion, Cypher autocompletion, embeddable widgets and Plotly.js accessibility visualizations.",
     ],
-    tags: ["Vue.js", "Neo4j", "Cypher", "Plotly.js"],
   },
 ];
-
-export type EducationEntry = {
-  school: string;
-  degree?: string;
-  period?: string;
-  detail?: string;
+export const skills = {
+  Languages: "Python, JavaScript, C++, SQL",
+  "AI & ML":
+    "LangChain, LangGraph, Pipecat, Voice Agents, LLM Evals, RAG, Embeddings, Qdrant, Prompt Engineering",
+  "Frameworks & tools":
+    "FastAPI, Node.js, Express, React, Vue, MongoDB, PostgreSQL, Supabase, Neo4j, Firebase, Git",
+  Concepts:
+    "Data Structures & Algorithms, Object-Oriented Programming, Database Design",
 };
-
-export const education: EducationEntry[] = [
-  {
-    school: "BITS Pilani, K K Birla Goa Campus",
-    degree: "B.E. Electronics & Instrumentation",
-    period: "Oct 2022 – Jul 2026",
-  },
-  {
-    school: "Delhi Public School, R. K. Puram, New Delhi",
-    degree: "Class XI – XII, Science",
-  },
-  {
-    school: "G. D. Goenka Public School, Vasant Kunj, New Delhi",
-    degree: "Nursery – Class X",
-  },
-];
-
-export const nav = [
-  { label: "about", href: "#about" },
-  { label: "projects", href: "#projects" },
-  { label: "experience", href: "#experience" },
-  { label: "skills", href: "#skills" },
-  { label: "contact", href: "#contact" },
-];

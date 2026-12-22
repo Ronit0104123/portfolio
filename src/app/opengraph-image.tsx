@@ -16,7 +16,7 @@ export default async function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          background: "#0d0c0a",
+          background: "#faf9f5",
         }}
       >
         <div
@@ -38,17 +38,17 @@ export default async function Image() {
               fontSize: 128,
               lineHeight: 1,
               letterSpacing: "-0.03em",
-              color: "#ece7dc",
+              color: "#191916",
             }}
           >
-            Ronit&nbsp;<span style={{ color: "#f0643a" }}>Jain</span>
+            Ronit&nbsp;<span style={{ color: "#ff6028" }}>Jain</span>
           </div>
           <div
             style={{
               display: "flex",
               fontSize: 32,
               lineHeight: 1.35,
-              color: "#a49e92",
+              color: "#504f49",
               marginTop: 36,
               maxWidth: 940,
             }}
@@ -68,7 +68,7 @@ export default async function Image() {
           }}
         >
           <div style={{ display: "flex" }}>ronitjain.dev</div>
-          <div style={{ display: "flex" }}>{profile.availability}</div>
+          <div style={{ display: "flex" }}>{"Gnani.ai"}</div>
         </div>
       </div>
     ),
