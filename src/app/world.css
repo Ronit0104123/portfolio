@@ -328,9 +328,19 @@
   font-size: 14.5px;
   font-weight: 580;
 }
-.computer {
-  left: 24px;
+html:has(.computer[open]) {
+  overflow: hidden;
+}
+.panel.computer {
+  position: fixed;
+  inset: 24px;
   width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
   background: #12221a;
   color: #e9f5ec;
   animation-name: boot;
@@ -341,16 +351,27 @@
     opacity: 0;
   }
 }
-.computer .shut {
-  background: #1d3528;
+.computer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.computer::backdrop {
+  background: rgb(10 22 16 / 55%);
+}
+.computer .panel-body {
+  flex: 1;
+  min-height: 0;
+  padding-top: 18px;
 }
 .tabs {
   display: flex;
+  flex: none;
   gap: 8px;
-  margin-bottom: 22px;
+  padding: 16px 30px;
+  border-bottom: 1px solid #304638;
 }
 .tabs button {
-  height: 40px;
+  height: 44px;
   padding: 0 16px;
   border-radius: 9px;
   background: #1d3528;
@@ -361,6 +382,25 @@
 .tabs button[aria-pressed="true"] {
   background: #a6f0c1;
   color: #12221a;
+}
+.tabs .exit-laptop {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 8px;
+  background: #fff4df;
+  color: #12221a;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.tabs .exit-laptop:hover {
+  background: #ffd9a8;
+}
+.exit-laptop kbd {
+  padding: 2px 5px;
+  border: 1px solid #12221a55;
+  border-radius: 5px;
+  font-size: 12px;
 }
 .computer .rig {
   max-width: 720px;
@@ -486,7 +526,13 @@
     animation-name: rise;
   }
   .panel.computer {
-    top: 8px;
+    inset: 8px;
+  }
+  .tabs {
+    padding: 12px 18px;
+  }
+  .exit-laptop kbd {
+    display: none;
   }
   .panel-body {
     padding: 22px 18px;
@@ -603,6 +649,15 @@ header :focus-visible {
   pointer-events: none;
 }
 @media (max-width: 480px) {
+  .tabs {
+    padding: 10px;
+    gap: 5px;
+  }
+  .tabs button {
+    padding: 0 9px;
+    gap: 4px;
+    font-size: 13px;
+  }
   .map-key {
     font-size: 12px;
     gap: 10px;
@@ -983,5 +1038,11 @@ header :focus-visible {
     color: #191916;
     border-radius: 50%;
     transform: var(--stick, none);
+  }
+}
+
+@media (max-width: 359px) {
+  .exit-laptop .destination {
+    display: none;
   }
 }

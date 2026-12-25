@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Footprints, Phone, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowUpRight, Footprints, Phone, X } from "lucide-react";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { PromptTest } from "@/components/PromptTest";
 import { Desk } from "@/components/play/Desk";
@@ -55,7 +55,14 @@ function Conversa() {
 }
 
 /** The laptop: every project on one screen, plus the terminal. */
-function Computer({ onGo }: { onGo: Props["onGo"] }) {
+function Computer({ onGo, onClose }: Pick<Props, "onGo" | "onClose">) {
+  const monitor = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = monitor.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
   const [tab, setTab] = useState<"projects" | "terminal">("projects");
   const tiles = [
     {
@@ -70,37 +77,43 @@ function Computer({ onGo }: { onGo: Props["onGo"] }) {
     ...projects.map((p) => ({ ...p, id: p.name.toLowerCase() })),
   ];
   return (
-    <>
+    <dialog ref={monitor} className="panel computer" aria-label="Ronit’s laptop" onCancel={onClose}>
       <div className="tabs">
         {(["projects", "terminal"] as const).map((t) => (
           <button type="button" key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
             {t}
           </button>
         ))}
+        <button type="button" className="exit-laptop" onClick={onClose} aria-keyshortcuts="Escape">
+          <ArrowLeft size={17} aria-hidden="true" />
+          <span>Back<span className="destination"> to room</span></span>
+          <kbd aria-hidden="true">Esc</kbd>
+        </button>
       </div>
-      {tab === "terminal" ? (
-        <Desk />
-      ) : (
-        <div className="tiles">
-          {tiles.map((p) => (
-            <article key={p.id} className={p.id}>
-              <h3>{p.name}</h3>
-              <strong>{p.subtitle}</strong>
-              <p>{p.summary}</p>
-              {p.live && <Links live={p.live} github={p.github} />}
-              <button type="button" className="walk" onClick={() => onGo(p.id as Target)}>
-                <Footprints size={16} /> Walk in and try it
-              </button>
-            </article>
-          ))}
-        </div>
-      )}
-    </>
+      <div className="panel-body" key={tab}>
+        {tab === "terminal" ? (
+          <Desk onExit={onClose} />
+        ) : (
+          <div className="tiles">
+            {tiles.map((p) => (
+              <article key={p.id} className={p.id}>
+                <h3>{p.name}</h3>
+                <strong>{p.subtitle}</strong>
+                <p>{p.summary}</p>
+                {p.live && <Links live={p.live} github={p.github} />}
+                <button type="button" className="walk" onClick={() => onGo(p.id as Target)}>
+                  <Footprints size={16} /> Walk in and try it
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </dialog>
   );
 }
 
-function Content({ id, onGo }: { id: Target; onGo: Props["onGo"] }) {
-  if (id === "desk") return <Computer onGo={onGo} />;
+function Content({ id }: { id: Target }) {
   const job = JOBS[id];
   if (job !== undefined) {
     const e = experience[job];
@@ -202,25 +215,21 @@ function Content({ id, onGo }: { id: Target; onGo: Props["onGo"] }) {
 export function Panel({ id, onClose, onGo }: Props) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    if (id === "desk") return;
     box.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [id, onClose]);
+  if (id === "desk") return <Computer onGo={onGo} onClose={onClose} />;
   const next = NEXT[id];
   return (
-    <div
-      ref={box}
-      className={`panel ${id === "desk" ? "computer" : ""}`}
-      role="dialog"
-      aria-label={id === "desk" ? "Ronit’s laptop" : "Details"}
-      tabIndex={-1}
-    >
+    <div ref={box} className="panel" role="dialog" aria-label="Details" tabIndex={-1}>
       <button type="button" className="shut" aria-label="Close" onClick={onClose}>
         <X size={19} />
       </button>
       <div className="panel-body">
-        <Content id={id} onGo={onGo} />
+        <Content id={id} />
         {next && (
           <button type="button" className="walk" onClick={() => onGo(next[0])}>
             <Footprints size={16} /> {next[1]}

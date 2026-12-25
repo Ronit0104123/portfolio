@@ -723,10 +723,15 @@ export function createEngine(
       onBlur();
       setView("map");
     },
-    /** Panel closed from the page: stay put, step the camera back. */
+    /** Leave the laptop ready to walk. Other panels close in place. */
     release() {
       panelOpen = false;
-      if (view === "screen") setView("follow");
+      if (view === "screen") {
+        interrupt();
+        me.heading = YAW;
+        setView("follow");
+        if (visible) effect("laptop", 0.65, 0.85);
+      }
     },
     dispose() {
       renderer.setAnimationLoop(null);

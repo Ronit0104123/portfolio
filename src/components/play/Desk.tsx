@@ -44,7 +44,7 @@ const DUCK = [
 ];
 const SPOKEN = `Hi, I'm Ronit. I'm a ${profile.role} working on voice AI. Type help on my keyboard to look around.`;
 
-export function Desk() {
+export function Desk({ onExit }: { onExit?: () => void }) {
   const [lines, setLines] = useState<Line[]>([
     { text: "ronit-os ready." },
     { text: 'Type "help", press a key below, or try "snake".' },
@@ -110,7 +110,8 @@ export function Desk() {
   }
 
   function go(id: string) {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    onExit?.();
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }));
   }
 
   function run(raw: string) {
@@ -120,12 +121,13 @@ export function Desk() {
     setPower(true);
     if (command !== "snake") setGame(0);
     setLines((l) => [...l, { you: true, text: command }].slice(-40));
+    if (command === "exit" && onExit) return onExit();
     switch (command) {
       case "help":
         return say(
           "about · projects · experience · skills",
           "conversa · resume · email · hire",
-          "talk · snake · coffee · quack · lights · clear",
+          "talk · snake · coffee · quack · lights · clear" + (onExit ? " · exit" : ""),
         );
       case "about":
       case "whoami":
@@ -199,7 +201,7 @@ export function Desk() {
     }
     if (key === "enter") return run(value);
     if (key === "back") return setValue((v) => v.slice(0, -1));
-    if (key === "esc") return setValue("");
+    if (key === "esc") return onExit ? onExit() : setValue("");
     setValue((v) => (v + (key === "space" ? " " : key)).slice(0, 60));
   }
 
