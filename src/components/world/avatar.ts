@@ -24,6 +24,13 @@ export class Avatar {
   private stride = 0;
   private wave = 0;
   private sip = 0;
+  private outline = new THREE.MeshBasicMaterial({
+    color: HOODIE,
+    depthFunc: THREE.GreaterDepth,
+    depthWrite: false,
+    toneMapped: false,
+    visible: false,
+  });
 
   constructor() {
     this.root.userData.act = "me";
@@ -86,6 +93,23 @@ export class Avatar {
     );
     band.position.y = 0.25;
     this.head.add(band);
+
+    // A flat copy of every part, drawn only where something covers it. Rendering it after the
+    // buildings but before the avatar itself keeps it off the parts you can already see.
+    const parts: THREE.Mesh[] = [];
+    this.root.traverse((o) => o instanceof THREE.Mesh && parts.push(o));
+    for (const part of parts) {
+      const copy = new THREE.Mesh(part.geometry, this.outline);
+      copy.raycast = () => {};
+      copy.renderOrder = 1;
+      part.renderOrder = 2;
+      part.add(copy);
+    }
+  }
+
+  /** Shows the avatar as a silhouette through whatever is in front of it. */
+  set covered(yes: boolean) {
+    this.outline.visible = yes;
   }
 
   greet() {

@@ -22,8 +22,13 @@ export type Shell = {
   z: number;
   w: number;
   d: number;
+  /** Height the camera must clear to pass over the building and whatever stands on its roof. */
+  top: number;
   open: number;
-  reveal: (camera: THREE.Vector3, subject: THREE.Vector3 | null, selected: boolean) => void;
+  /** Lowers the walls facing the camera, for whenever the building is open. */
+  face: (camera: THREE.Vector3, dt: number) => void;
+  /** Whether the building stands between the camera and a point. */
+  hides: (camera: THREE.Vector3, point: THREE.Vector3) => boolean;
   poke: () => void;
   tick: (t: number, dt: number, open: boolean, near: boolean) => void;
 };
@@ -123,10 +128,13 @@ function shell(
   bake(leaf);
   bake(roof);
   const state = { open: 0, door: 0 };
+  // Roof models count too: they can cover the avatar as well as the walls can.
+  const top = south ? 8.5 : h + 2;
   const bounds = new THREE.Box3(
-    new THREE.Vector3(o.x - w / 2, 0, o.z - d / 2),
-    new THREE.Vector3(o.x + w / 2, h + 1, o.z + d / 2),
+    new THREE.Vector3(o.x - w / 2 - 0.3, 0, o.z - d / 2 - 0.3),
+    new THREE.Vector3(o.x + w / 2 + 0.3, top, o.z + d / 2 + 0.3),
   );
+  const lowered = { front: 0, north: 0, east: 0, west: 0 };
   const sight = new THREE.Ray(),
     hit = new THREE.Vector3();
   return {
@@ -136,19 +144,21 @@ function shell(
     west,
     east,
     front,
-    reveal(camera: THREE.Vector3, subject: THREE.Vector3 | null, selected: boolean) {
-      g.visible = true;
-      if (subject && !selected) {
-        sight.origin.copy(subject);
-        sight.direction.subVectors(camera, subject).normalize();
-        if (sight.intersectBox(bounds, hit) && hit.distanceToSquared(subject) < camera.distanceToSquared(subject))
-          g.visible = false;
-      }
-      const low = 1 - state.open * 0.94;
-      front.scale.y = camera.z > o.z + d / 2 ? low : 1;
-      north.scale.y = camera.z < o.z - d / 2 ? low : 1;
-      east.scale.y = camera.x > o.x + w / 2 ? low : 1;
-      west.scale.y = camera.x < o.x - w / 2 ? low : 1;
+    top,
+    face(camera: THREE.Vector3, dt: number) {
+      const drop = (wall: THREE.Group, side: keyof typeof lowered, facing: boolean) => {
+        lowered[side] = ease(lowered[side], facing ? 1 : 0, 9, dt);
+        wall.scale.y = 1 - state.open * lowered[side] * 0.94;
+      };
+      drop(front, "front", camera.z > o.z + d / 2);
+      drop(north, "north", camera.z < o.z - d / 2);
+      drop(east, "east", camera.x > o.x + w / 2);
+      drop(west, "west", camera.x < o.x - w / 2);
+    },
+    hides(camera: THREE.Vector3, point: THREE.Vector3) {
+      sight.origin.copy(point);
+      sight.direction.subVectors(camera, point).normalize();
+      return !!sight.intersectBox(bounds, hit) && hit.distanceToSquared(point) < camera.distanceToSquared(point);
     },
     roof,
     state,
@@ -254,7 +264,9 @@ export function buildScene(night: () => boolean) {
 
     let boost = 0;
     return {
-      reveal: s.reveal,
+      face: s.face,
+      hides: s.hides,
+      top: s.top,
       id: b.id,
       x: b.x,
       z: b.z,
@@ -290,7 +302,9 @@ export function buildScene(night: () => boolean) {
   box(h.roof, "#b5400f", [0.7, 1.1, 0.7], [-2.4, HOUSE.h + 0.2, -1.5]);
   sign(h.roof, "Start here", "#191916", 3).position.set(0, HOUSE.h + 0.75, HOUSE.d / 2 - 0.4);
   shells.unshift({
-    reveal: h.reveal,
+    face: h.face,
+    hides: h.hides,
+    top: h.top,
     id: "home",
     x: 0,
     z: 0,
@@ -420,6 +434,7 @@ export function buildScene(night: () => boolean) {
     c.scale.y = 0.6;
     return c;
   });
+  const puff = clouds.map(() => 1);
 
   clouds.forEach((c) => bake(c));
   bake(post);
@@ -432,7 +447,7 @@ export function buildScene(night: () => boolean) {
     shells,
     house: h,
     sun,
-    tick(t: number, dt: number) {
+    tick(t: number, dt: number, camera: THREE.Vector3) {
       const goal = night() ? 1 : 0;
       dark = dark < 0 ? goal : ease(dark, goal, 3, dt);
       sky.intensity = 1.7 - dark * 0.95;
@@ -447,6 +462,10 @@ export function buildScene(night: () => boolean) {
       clouds.forEach((c, i) => {
         c.position.x += dt * (0.25 + (i % 3) * 0.1);
         if (c.position.x > 62) c.position.x = -24;
+        // Seen from the north, a cloud would drift right across the buildings.
+        puff[i] = ease(puff[i], camera.z < c.position.z + 6 ? 0 : 1, 4, dt);
+        c.visible = puff[i] > 0.02;
+        c.scale.set(puff[i], puff[i] * 0.6, puff[i]);
       });
       return dark;
     },

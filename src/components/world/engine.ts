@@ -531,6 +531,16 @@ export function createEngine(
     const wide = W > 820;
     const side = wide ? shift * Math.min(270, W * 0.2) : 0;
     const lift = preview ? Math.min(80, H * 0.1) : wide ? 0 : shift * H * 0.27;
+    // Glide over any closed building the camera would otherwise end up inside.
+    if (view !== "screen")
+      for (const s of shells) {
+        const gap = Math.hypot(
+          Math.max(0, Math.abs(camera.position.x - s.x) - s.w / 2),
+          Math.max(0, Math.abs(camera.position.z - s.z) - s.d / 2),
+        );
+        const clear = s.top * (1 - THREE.MathUtils.smoothstep(gap, 1, 5)) * (1 - s.open);
+        camera.position.y = Math.max(camera.position.y, clear);
+      }
     camera.setViewOffset(W, H, side, lift, W, H);
     // Standing between the camera and the monitor would block it.
     me.root.visible = view !== "screen" || camera.position.distanceTo(pos) > 2.6;
@@ -643,7 +653,7 @@ export function createEngine(
     hop = Math.max(0, hop - dt * 1.6);
     duck.position.y = 0.05 + Math.abs(Math.sin(hop * Math.PI * 2)) * 0.5;
 
-    const dark = world.tick(time, dt);
+    const dark = world.tick(time, dt, camera.position);
     const before = Math.round(room.height);
     room.tick(time, dt, height, atDesk, dark);
     if (Math.round(room.height) !== before) on.desk(Math.round(room.height));
@@ -654,14 +664,16 @@ export function createEngine(
 
     frameCamera(dt, first);
     camera.updateMatrixWorld();
-    // Cut away buildings between the lens and the avatar (or the selected landmark).
-    const subject = preview ? new THREE.Vector3(preview.x, 1.7, preview.z) : new THREE.Vector3(pos.x, 1, pos.z);
-    for (const s of shells)
-      s.reveal(
-        camera.position,
-        view === "map" && !preview ? null : subject,
-        preview?.id === s.id || (view !== "map" && zone === s.id),
-      );
+    // Buildings always stay put. If one covers the avatar, the avatar shows through it instead.
+    const feet = v.set(pos.x, 0.1, pos.z).clone();
+    const crown = v.set(pos.x, 1.8, pos.z).clone();
+    let covered = false;
+    for (const s of shells) {
+      s.face(camera.position, dt);
+      if (s.id !== zone || view === "map")
+        covered ||= s.hides(camera.position, feet) || s.hides(camera.position, crown);
+    }
+    me.covered = covered && view !== "screen";
     const span = view === "map" ? 34 : 17;
     if (sun.shadow.camera.right !== span) {
       Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span });
