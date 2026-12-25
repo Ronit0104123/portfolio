@@ -1,5 +1,7 @@
 "use client";
 
+import { effect } from "@/lib/effects";
+
 import { useEffect, useRef, useState } from "react";
 
 export type Dir = "up" | "down" | "left" | "right";
@@ -23,6 +25,9 @@ const start = {
 export function Snake({ turnRef }: { turnRef: React.RefObject<Dir> }) {
   const [game, setGame] = useState(start);
   const ate = useRef(0);
+  useEffect(() => {
+    if (game.score) effect("cup", 0.65, 1.3);
+  }, [game.score]);
 
   useEffect(() => {
     turnRef.current = "right";

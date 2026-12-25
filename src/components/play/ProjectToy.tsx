@@ -1,5 +1,7 @@
 "use client";
 
+import { effect } from "@/lib/effects";
+
 import { useEffect, useState } from "react";
 
 const IDEAS = [
@@ -15,7 +17,10 @@ function Validator() {
 
   useEffect(() => {
     if (!idea || stage >= 5) return;
-    const timer = setTimeout(() => setStage(stage + 1), 650);
+    const timer = setTimeout(() => {
+      if (stage === 4) effect("cup", 0.7, 0.8);
+      setStage(stage + 1);
+    }, 650);
     return () => clearTimeout(timer);
   }, [idea, stage]);
 
@@ -110,6 +115,7 @@ function Chatbot() {
             type="button"
             className="hot"
             onClick={() => {
+              effect("cup", 0.7, 0.8);
               setLeads(leads + 1);
               setChat([
                 ...chat,
@@ -152,9 +158,10 @@ function Scorecard() {
               key={n}
               aria-label={`${trait} ${n} of 5`}
               aria-pressed={ratings[row] >= n}
-              onClick={() =>
-                setRatings(ratings.map((r, i) => (i === row ? n : r)))
-              }
+              onClick={() => {
+                if (n !== ratings[row]) effect("key", 0.9, 0.7 + n * 0.1);
+                setRatings(ratings.map((r, i) => (i === row ? n : r)));
+              }}
             />
           ))}
         </div>

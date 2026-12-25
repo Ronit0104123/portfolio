@@ -95,16 +95,14 @@ export class Avatar {
     this.sip = 2.6;
   }
 
-  tick(t: number, dt: number) {
+  tick(t: number, dt: number, travelTime: number) {
     const { root, body, arms, legs, head } = this;
-    const turn = Math.atan2(
-      Math.sin(this.heading - root.rotation.y),
-      Math.cos(this.heading - root.rotation.y),
-    );
+    const turn = Math.atan2(Math.sin(this.heading - root.rotation.y), Math.cos(this.heading - root.rotation.y));
     root.rotation.y += turn * (1 - Math.exp(-12 * dt));
 
     const moving = Math.min(1, this.speed / 3);
-    this.stride += dt * (5 + this.speed * 1.55) * (moving ? 1 : 0);
+    const previousStride = this.stride;
+    this.stride += travelTime * (5 + this.speed * 1.55) * (moving ? 1 : 0);
     const swing = Math.sin(this.stride) * 0.75 * moving;
     const sit = this.pose === "sit";
     const lie = this.pose === "lie";
@@ -144,5 +142,8 @@ export class Avatar {
     head.rotation.y = to(head.rotation.y, moving || reach ? 0 : Math.sin(t * 0.7) * 0.22, 4);
     const blink = lie || t % 3.7 < 0.12 ? 0.12 : 1;
     this.eyes.forEach((e) => (e.scale.y = blink));
+    // A foot lands at each low point of the body's walking bob.
+    const landing = (phase: number) => Math.floor(phase / Math.PI + 0.5);
+    return landing(previousStride) !== landing(this.stride);
   }
 }

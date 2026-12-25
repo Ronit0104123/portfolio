@@ -1,3 +1,4 @@
+import { effect } from "@/lib/effects";
 import * as THREE from "three";
 import { Orbit, FOV, type CameraAction, type View } from "./camera";
 import { bindGestures } from "./gestures";
@@ -199,6 +200,8 @@ export function createEngine(
   }
 
   function show(id: Target) {
+    if (visible && (id === "shelf" || id === "mail")) effect("page");
+    if (visible && id === "phone") effect("laptop", 0.8, 0.86);
     panelOpen = true;
     on.open(id);
   }
@@ -220,6 +223,7 @@ export function createEngine(
       case "desk":
         return walk({ x: DESK.x - 0.2, z: -1.2 }, () => {
           atDesk = true;
+          if (visible) effect("laptop");
           me.heading = Math.PI;
           later(calm ? 0 : 750, () => {
             setView("screen");
@@ -244,6 +248,7 @@ export function createEngine(
       case "bed":
         return walk({ x: -1.2, z: 1.1 }, () => {
           me.pose = "lie";
+          if (visible) effect("page", 0.65, 0.7);
           pos.set(-2.1, 0, 2.1);
           me.heading = Math.PI / 2;
           on.say("Five minutes. Then back to the logs. Zzz…");
@@ -252,18 +257,22 @@ export function createEngine(
         return walk({ x: 2.4, z: -2 }, () => {
           me.heading = YAW;
           me.drink();
+          if (visible) effect("cup", 1, 0.88);
           on.say("Coffee first, then one more bug.");
         });
       case "lamp":
+        effect("switch");
         room.toggleLamp();
         return on.say(room.lamp ? "Lamp on." : "Lamp off.");
       case "duck":
+        effect("duck");
         hop = 1;
         return on.say(DUCK[quacks++ % DUCK.length]);
     }
   }
 
   function setDesk(cm: number) {
+    if (cm !== height) effect("desk", 1, cm > height ? 1 : 0.82);
     height = cm;
   }
 
@@ -565,6 +574,8 @@ export function createEngine(
   let last = 0;
   let time = 0;
   let slowFrames = 0;
+  let alternate = false;
+  let lastDoor = -Infinity;
   function frame(now: number) {
     if (!drawn || document.hidden) {
       last = 0;
@@ -581,7 +592,10 @@ export function createEngine(
       slowFrames = 0;
     }
     time += dt;
-    move(path.length && !keys.size ? elapsed : dt);
+    const startX = pos.x,
+      startZ = pos.z;
+    const travelTime = path.length && !keys.size ? elapsed : dt;
+    move(travelTime);
     if (atDesk) {
       const standing = room.height > DESK_STAND;
       me.pose = standing ? "stand" : "sit";
@@ -590,10 +604,22 @@ export function createEngine(
       pos.z = ease(pos.z, standing ? -1.98 : -1.78, 8, dt);
     }
     pos.y = ease(pos.y, zone === "street" ? 0.02 : 0.05, 14, dt);
-    me.tick(time, dt);
+    const footfall = me.tick(time, dt, travelTime);
 
     const here = shells.find((s) => Math.abs(pos.x - s.x) < s.w / 2 && Math.abs(pos.z - s.z) < s.d / 2);
     const next: Zone = here?.id ?? "street";
+    if (visible && view !== "screen") {
+      const volume = view === "map" ? 0.52 : 1;
+      if (next !== zone && now - lastDoor > 650) {
+        effect("door", volume, next === "street" ? 0.94 : 1.05);
+        lastDoor = now;
+      } else if (footfall && Math.hypot(pos.x - startX, pos.z - startZ) > 0.001) {
+        const clip =
+          zone === "street" ? (alternate ? "stepPath" : "stepGravel") : alternate ? "stepWood" : "stepFloor";
+        effect(clip, volume, 0.92 + Math.random() * 0.12);
+        alternate = !alternate;
+      }
+    }
     if (next !== zone) {
       stick.set(0, 0);
       zone = next;

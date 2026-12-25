@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Lamp, Mic, Square, Volume2, VolumeX } from "lucide-react";
+import { effect } from "@/lib/effects";
+import { SoundToggle } from "../SoundToggle";
+import { Lamp, Mic, Square } from "lucide-react";
 import {
   conversa,
   experience,
@@ -54,7 +56,6 @@ export function Desk() {
   const [water, setWater] = useState(0);
   const [quacks, setQuacks] = useState(0);
   const [night, setNight] = useState(false);
-  const [sound, setSound] = useState(false);
   const [talking, setTalking] = useState(false);
   const [power, setPower] = useState(true);
   const [party, setParty] = useState(0);
@@ -62,7 +63,6 @@ export function Desk() {
   const log = useRef<HTMLDivElement>(null);
   const rig = useRef<HTMLDivElement>(null);
   const turnRef = useRef<Dir>("right");
-  const audio = useRef<AudioContext>(null);
   const flash = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const say = useCallback(
@@ -71,32 +71,12 @@ export function Desk() {
     [],
   );
 
-  const beep = useCallback(
-    (freq = 520, length = 0.04) => {
-      if (!sound) return;
-      const ctx = (audio.current ??= new AudioContext());
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "square";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.04, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + length);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + length);
-    },
-    [sound],
-  );
-
-  const light = useCallback(
-    (key: string) => {
-      setPressed(key);
-      clearTimeout(flash.current);
-      flash.current = setTimeout(() => setPressed(""), 130);
-      beep(300 + (key.charCodeAt(0) % 30) * 12);
-    },
-    [beep],
-  );
+  const light = useCallback((key: string) => {
+    setPressed(key);
+    clearTimeout(flash.current);
+    flash.current = setTimeout(() => setPressed(""), 130);
+    effect("key", 0.6, 0.96 + Math.random() * 0.1);
+  }, []);
 
   function talk() {
     if (!("speechSynthesis" in window)) {
@@ -113,12 +93,12 @@ export function Desk() {
   }
 
   function sip() {
+    effect("cup", 1, 0.88);
     if (!coffee) {
       setCoffee(4);
       say("☕ Fresh cup poured.");
       return;
     }
-    beep(160, 0.25);
     setCoffee(coffee - 1);
     say(
       coffee === 1
@@ -177,7 +157,7 @@ export function Desk() {
       case "hire":
       case "sudo hire ronit":
         setParty((n) => n + 1);
-        beep(880, 0.3);
+        effect("cup", 1, 1.15);
         return say("Access granted. Excellent decision.", socials.email);
       case "talk":
         return talk();
@@ -192,6 +172,7 @@ export function Desk() {
       case "quack":
         return quack();
       case "lights":
+        effect("switch");
         return setNight((v) => !v);
       case "clear":
         return setLines([]);
@@ -201,7 +182,7 @@ export function Desk() {
   }
 
   function quack() {
-    beep(700, 0.12);
+    effect("duck");
     setQuacks((q) => q + 1);
     say(DUCK[quacks % DUCK.length]);
   }
@@ -281,19 +262,16 @@ export function Desk() {
       <div className="rig-bar">
         <button
           type="button"
-          onClick={() => setNight(!night)}
+          onClick={() => {
+            effect("switch");
+            setNight(!night);
+          }}
           aria-pressed={night}
         >
           <Lamp size={15} /> Lamp
         </button>
         <span>Everything on this desk works</span>
-        <button
-          type="button"
-          onClick={() => setSound(!sound)}
-          aria-pressed={sound}
-        >
-          {sound ? <Volume2 size={15} /> : <VolumeX size={15} />} Sound
-        </button>
+        <SoundToggle compact />
       </div>
 
       <div className="crt">
@@ -349,7 +327,10 @@ export function Desk() {
             className="power"
             aria-label="Screen power"
             aria-pressed={power}
-            onClick={() => setPower(!power)}
+            onClick={() => {
+              effect("switch");
+              setPower(!power);
+            }}
           >
             &gt;_
           </button>
@@ -391,7 +372,7 @@ export function Desk() {
           type="button"
           className="thing"
           onClick={() => {
-            beep(420, 0.1);
+            effect("page", 0.6);
             setWater(water >= 4 ? 0 : water + 1);
           }}
         >

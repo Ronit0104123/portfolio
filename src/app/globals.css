@@ -585,7 +585,7 @@ footer {
   align-items: center;
   gap: 10px;
 }
-.theme {
+.sound-toggle, .theme {
   display: grid;
   place-items: center;
   width: 41px;
@@ -605,7 +605,7 @@ footer {
     margin-left: auto;
     gap: 7px;
   }
-  .theme {
+  .sound-toggle, .theme {
     width: 37px;
     height: 37px;
   }
@@ -624,4 +624,15 @@ footer {
  .highlights a,.highlights a:first-child{padding:15px 0}
  .highlights a+a{border-left:0;border-top:1px dashed var(--color-border)}
  .highlights svg{position:absolute;right:0;top:28px}
+}
+@media(max-width:440px){
+  header .wrap{width:94%;gap:8px}
+  .brand{font-size:17px;white-space:nowrap;gap:5px}
+  .tools{gap:5px}
+  .resume{padding:0 9px;gap:5px}
+}
+@media(max-width:370px){
+  .resume svg{display:none}
+  .brand svg{width:26px}
+  .brand{font-size:16px}
 }

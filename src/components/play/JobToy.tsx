@@ -1,5 +1,7 @@
 "use client";
 
+import { effect } from "@/lib/effects";
+
 import { useEffect, useState } from "react";
 import { Bot, Phone, PhoneOff } from "lucide-react";
 
@@ -39,7 +41,10 @@ function CallDebugger() {
 
   useEffect(() => {
     if (!tracing || fixed) return;
-    const timer = setTimeout(() => setTraced((n) => n + 1), 600);
+    const timer = setTimeout(() => {
+      if (traced === LAYERS.length - 1) effect("cup", 0.7, 0.8);
+      setTraced((n) => n + 1);
+    }, 600);
     return () => clearTimeout(timer);
   }, [tracing, traced, fixed]);
 
@@ -110,7 +115,10 @@ function AgentRunner() {
 
   useEffect(() => {
     if (!running) return;
-    const timer = setTimeout(() => setStep((s) => s + 1), 800);
+    const timer = setTimeout(() => {
+      if (step === STEPS.length - 1) effect("cup", 0.7, 0.8);
+      setStep((s) => s + 1);
+    }, 800);
     return () => clearTimeout(timer);
   }, [step, running]);
 
@@ -187,8 +195,10 @@ function GraphExplorer() {
     return !node.parent || (open.includes(node.parent) && visible(node.parent));
   };
   const nodes = GRAPH.filter((n) => visible(n.id));
-  const toggle = (id: string) =>
+  const toggle = (id: string) => {
+    effect("key", 1, open.includes(id) ? 0.9 : 1.2);
     setOpen(open.includes(id) ? open.filter((o) => o !== id) : [...open, id]);
+  };
 
   return (
     <>

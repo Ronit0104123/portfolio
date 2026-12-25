@@ -1,5 +1,7 @@
 "use client";
 
+import { effect } from "@/lib/effects";
+
 import { useState } from "react";
 import { Paperclip, RotateCcw } from "lucide-react";
 
@@ -64,7 +66,10 @@ export function ClippyDemo() {
       <button
         className="clip-step"
         type="button"
-        onClick={() => setStep(step === 2 ? -1 : step + 1)}
+        onClick={() => {
+          effect("page", 0.68, 1.24);
+          setStep(step === 2 ? -1 : step + 1);
+        }}
       >
         {step === 2 ? (
           <>

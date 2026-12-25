@@ -1,9 +1,12 @@
 "use client";
 
+import { effect } from "@/lib/effects";
+
 import { Moon, Sun } from "lucide-react";
 
 export function ThemeToggle() {
   function toggle() {
+    effect("switch", 0.8);
     const root = document.documentElement;
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;

@@ -1,5 +1,7 @@
 "use client";
 
+import { effect } from "@/lib/effects";
+
 import { useState } from "react";
 import { Check, X } from "lucide-react";
 
@@ -35,11 +37,12 @@ export function PromptTest() {
           <button
             aria-label={name + " passes"}
             aria-pressed={results[i]}
-            onClick={() =>
+            onClick={() => {
+              effect("key", 1, results[i] ? 0.85 : 1.15);
               setResults((current) =>
                 current.map((v, index) => (index === i ? !v : v)),
-              )
-            }
+              );
+            }}
           >
             {results[i] ? <Check size={15} /> : <X size={15} />}
             {results[i] ? "Pass" : "Fail"}

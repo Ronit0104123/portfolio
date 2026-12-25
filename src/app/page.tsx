@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons";
 import { PromptTest } from "@/components/PromptTest";
+import { SoundToggle } from "@/components/SoundToggle";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MobileMenu } from "@/components/MobileMenu";
 import { World } from "@/components/world/World";
@@ -66,6 +67,7 @@ export default function Home() {
           </a>
           <nav>{links}</nav>
           <div className="tools">
+            <SoundToggle />
             <ThemeToggle />
             <a
               className="btn resume"
