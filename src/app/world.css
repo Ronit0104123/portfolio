@@ -536,3 +536,48 @@
 .panel .big {
   color: var(--color-text);
 }
+
+.map-key {
+  display:flex;
+  align-items:center;
+  justify-self:center;
+  gap:16px;
+  padding:9px 14px;
+  border-radius:12px;
+  background:var(--color-bg-raised);
+  font-size:13px;
+}
+.map-key span {display:flex;align-items:center;gap:6px}
+.map-key span::before {
+  content:"";
+  width:10px;height:10px;
+  background:#191916;
+  border:1px solid #999;
+  border-radius:3px;
+}
+.map-key span+span::before {background:#4b3f94;border-color:#9585e1}
+.labels button[data-visited=true]::after {
+  content:"✓";
+  position:absolute;
+  right:-6px;top:-8px;
+  background:#176243;
+  color:white;
+  border:1px solid white;
+  font-size:11px;
+  line-height:16px;
+  width:18px;border-radius:50%;
+}
+.world .skip-trip {background:var(--color-accent);color:#191916}
+.world button:disabled {opacity:.4;cursor:default}
+.world :focus-visible,header :focus-visible {outline:3px solid #ff6028;outline-offset:3px}
+.world .ask input:focus-visible {outline:none}
+.world.loading .ask,.world.loading .hud-right {visibility:hidden}
+.world .loading {pointer-events:none}
+@media(max-width:480px){
+ .map-key {font-size:12px;gap:10px}
+ .asks {gap:5px}
+ .asks button {font-size:12px;padding:0 9px;min-height:38px}
+ .ask p {font-size:12px}
+ .dial {font-size:20px}
+ .who p {max-width:calc(100vw - 145px)}
+}

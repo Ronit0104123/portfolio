@@ -136,6 +136,7 @@ export function createEngine(
 
   function interrupt() {
     job++;
+    on.walking(false);
     path = [];
     arrive = null;
     if (panelOpen) {
@@ -164,7 +165,19 @@ export function createEngine(
     // Long walks speed up so nobody waits more than a few seconds.
     pace = length > 8 ? Math.min(14, Math.max(8.5, length / 3.6)) : 3.4;
     arrive = then ?? null;
-    on.walking(true);
+    if (!path.length || calm) finishWalk();
+    else on.walking(true);
+  }
+
+  function finishWalk() {
+    const end = path.at(-1);
+    if (end) pos.set(end.x, pos.y, end.z);
+    path = [];
+    me.speed = 0;
+    on.walking(false);
+    const done = arrive;
+    arrive = null;
+    done?.();
   }
 
   function show(id: Target) {
@@ -405,30 +418,25 @@ export function createEngine(
         speed = zone === "street" ? 5.5 : 3.2;
       }
     } else if (path.length) {
-      const goal = path[0];
-      dx = goal.x - pos.x;
-      dz = goal.z - pos.z;
-      const len = Math.hypot(dx, dz);
-      speed = pace;
-      if (len <= speed * dt + 0.02) {
-        pos.x = goal.x;
-        pos.z = goal.z;
-        path.shift();
-        if (!path.length) {
-          me.speed = 0;
-          on.walking(false);
-          const done = arrive;
-          arrive = null;
-          done?.();
+      // Spend the frame's full distance, even across several short waypoints.
+      let remaining = pace * dt;
+      while (path.length) {
+        const goal = path[0];
+        dx = goal.x - pos.x;
+        dz = goal.z - pos.z;
+        const len = Math.hypot(dx, dz);
+        if (len) me.heading = Math.atan2(dx, dz);
+        if (len > remaining) {
+          pos.x += dx * remaining / len;
+          pos.z += dz * remaining / len;
+          me.speed = pace;
+          return;
         }
-        return;
+        remaining -= len;
+        pos.set(goal.x, pos.y, goal.z);
+        path.shift();
       }
-      dx /= len;
-      dz /= len;
-      pos.x += dx * speed * dt;
-      pos.z += dz * speed * dt;
-      me.heading = Math.atan2(dx, dz);
-      me.speed = speed;
+      finishWalk();
       return;
     }
     me.speed = speed;
@@ -505,15 +513,24 @@ export function createEngine(
 
   let last = 0;
   let time = 0;
+  let slowFrames = 0;
   function frame(now: number) {
-    // At most a tenth of a second passes per frame, so slow devices slow down instead of skipping.
-    const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
+    if (!drawn || document.hidden) {
+      last = 0;
+      return;
+    }
     const first = !last;
+    const elapsed = first ? 0.016 : Math.min(0.5, (now - last) / 1000);
     last = now;
-    if (!drawn || document.hidden) return;
+    // Keep collision steps small, but let automatic travel track wall time.
+    const dt = Math.min(0.1, elapsed);
+    slowFrames = elapsed > 0.055 ? slowFrames + 1 : 0;
+    if (slowFrames >= 12 && renderer.getPixelRatio() > 0.75) {
+      renderer.setPixelRatio(Math.max(0.75, renderer.getPixelRatio() * 0.75));
+      slowFrames = 0;
+    }
     time += dt;
-
-    move(dt);
+    move(path.length && !keys.size ? elapsed : dt);
     if (atDesk) {
       const standing = room.height > DESK_STAND;
       me.pose = standing ? "stand" : "sit";
@@ -566,7 +583,7 @@ export function createEngine(
     sun.target.position.set(c.x, 0, c.z);
     sun.position.set(c.x + 16, 34, c.z + 17);
 
-    for (const s of shells) {
+    if (view === "map") for (const s of shells) {
       const el = html.labels.get(s.id);
       if (el) put(el, s.x, s.id === "home" ? 4.4 : 6.6, s.z);
     }
@@ -588,6 +605,7 @@ export function createEngine(
 
   return {
     go,
+    finishWalk,
     setDesk,
     say: on.say,
     toggleMap() {

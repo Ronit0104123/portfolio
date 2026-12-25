@@ -48,6 +48,7 @@ export function World() {
   const [zone, setZone] = useState<Zone>("home");
   const [open, setOpen] = useState<Target | null>(null);
   const [map, setMap] = useState(false);
+  const [visited, setVisited] = useState<string[]>([]);
   const [walking, setWalking] = useState(false);
   const [desk, setDesk] = useState(74);
   const [say, setSay] = useState({ text: "Hi, I’m Ronit. Where should we go?", n: 0 });
@@ -74,7 +75,12 @@ export function World() {
           { labels: labels.current, bubble: bubble.current, tip: tip.current },
           {
             zone: setZone,
-            open: setOpen,
+            open(id) {
+              setOpen(id);
+              if (buildings.some(b => b.id === id)) {
+                setVisited(prev => prev.includes(id) ? prev : [...prev, id]);
+              }
+            },
             close: () => setOpen(null),
             say: speak,
             desk: setDesk,
@@ -180,6 +186,8 @@ export function World() {
             type="button"
             key={b.id}
             className={`${b.kind} ${b.id === zone && !map ? "here" : ""}`}
+            data-visited={visited.includes(b.id)}
+            aria-label={visited.includes(b.id) ? b.name + ", visited" : b.name}
             tabIndex={map ? 0 : -1}
             ref={(el) => {
               if (el) labels.current.set(b.id, el);
@@ -208,18 +216,19 @@ export function World() {
 
       <div className="hud-right">
         <button type="button" aria-pressed={map} onClick={() => engine.current?.toggleMap()}>
-          <MapIcon size={17} /> Map
+          <MapIcon size={17} /> {map ? "Back" : "Map"}
         </button>
-        {zone === "home" && !map && (
+        {walking && <button type="button" className="skip-trip" onClick={() => engine.current?.finishWalk()}>Skip walk →</button>}
+        {zone === "home" && !map && !walking && (
           <div className="desk-control" role="group" aria-label="Desk height">
             <b>
               {desk}
               <small>cm</small>
             </b>
-            <button type="button" aria-label="Raise desk" onClick={() => lift(desk + 8)}>
+            <button type="button" disabled={desk >= DESK_MAX} aria-label="Raise desk" onClick={() => lift(desk + 8)}>
               <ArrowUp size={17} />
             </button>
-            <button type="button" aria-label="Lower desk" onClick={() => lift(desk - 8)}>
+            <button type="button" disabled={desk <= DESK_MIN} aria-label="Lower desk" onClick={() => lift(desk - 8)}>
               <ArrowDown size={17} />
             </button>
             <button type="button" onClick={() => lift(74)}>
@@ -236,10 +245,16 @@ export function World() {
       </div>
 
       <div className="ask">
+        {map && <div className="map-key">
+          <span>Work</span><span>Projects</span><b>{visited.length}/{buildings.length} visited</b>
+        </div>}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (ask.trim()) request(ask);
+            if (ask.trim()) {
+              e.currentTarget.querySelector("input")?.blur();
+              request(ask);
+            }
           }}
         >
           <input
@@ -263,7 +278,7 @@ export function World() {
         </div>
         <p>
           <span className="keys">Arrow keys or WASD to walk. </span>Click the ground, a building or anything in
-          the room. <a href="#intro">Prefer a normal page? Scroll down.</a>
+          the room. <a href="#intro">Skip to portfolio ↓</a>
         </p>
       </div>
 

@@ -1,14 +1,8 @@
-import {
-  ArrowDown,
-  ArrowUpRight,
-  ArrowUp,
-  Mail,
-  Download,
-  Menu,
-} from "lucide-react";
+import { ArrowDown, ArrowUpRight, ArrowUp, Mail, Download } from "lucide-react";
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons";
 import { PromptTest } from "@/components/PromptTest";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { MobileMenu } from "@/components/MobileMenu";
 import { World } from "@/components/world/World";
 import { ProjectToy } from "@/components/play/ProjectToy";
 import { JobToy } from "@/components/play/JobToy";
@@ -51,6 +45,9 @@ export default function Home() {
   ));
   return (
     <>
+      <a className="skip-content" href="#intro">
+        Skip 3D world and read portfolio
+      </a>
       <header id="top">
         <div className="wrap">
           <a className="brand" href="#top">
@@ -76,17 +73,12 @@ export default function Home() {
               Resume <Download size={16} />
             </a>
           </div>
-          <details className="mobile">
-            <summary aria-label="Navigation">
-              <Menu />
-            </summary>
-            <nav>{links}</nav>
-          </details>
+          <MobileMenu>{links}</MobileMenu>
         </div>
       </header>
       <World />
       <main className="wrap">
-        <section className="intro" id="intro">
+        <section className="intro" id="intro" tabIndex={-1}>
           <p>
             At <a href="#experience">Gnani.ai</a>, I build voice agents for
             telecom and finance. I expanded a collections agent to{" "}
@@ -105,6 +97,20 @@ export default function Home() {
             <Socials />
           </div>
         </section>
+        <nav className="highlights" aria-label="Career highlights">
+          <a href="#experience">
+            <strong>7 languages</strong>Production voice agent{" "}
+            <ArrowUpRight size={17} />
+          </a>
+          <a href="#conversa">
+            <strong>77% → 86%</strong>Pass rate over 880 simulated calls{" "}
+            <ArrowUpRight size={17} />
+          </a>
+          <a href="#testing">
+            <strong>80% less</strong>Manual testing effort at 100x{" "}
+            <ArrowUpRight size={17} />
+          </a>
+        </nav>
         <section id="projects">
           <h2>Selected projects</h2>
           <article className="feature" id="conversa">
@@ -182,7 +188,11 @@ export default function Home() {
         <section id="experience">
           <h2>Experience</h2>
           {experience.map((e) => (
-            <article className="job" key={e.org}>
+            <article
+              className="job"
+              key={e.org}
+              id={e.org === "100x" ? "testing" : undefined}
+            >
               <div>
                 <h3>{e.org}</h3>
                 <small>
