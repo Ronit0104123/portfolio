@@ -104,3 +104,13 @@ export const skills = {
   Concepts:
     "Data Structures & Algorithms, Object-Oriented Programming, Database Design",
 };
+
+export const clippy = {
+  name: "Clippy, Revived",
+  subtitle: "A Chrome extension for LeetCode and YouTube",
+  summary:
+    "I built a browser extension that notices when you’re stuck. It offers a hint when you keep failing the same test or replaying the same few seconds of a video.",
+  details:
+    "Detection runs locally. You opt in separately on each site and choose when to ask for help. On LeetCode, Clippy traces your code against the failing test and highlights the line to examine. You can start with a nudge and ask for a deeper walkthrough.",
+  github: "https://github.com/Ronit0104123/clippy-revived",
+};

@@ -581,3 +581,17 @@
  .dial {font-size:20px}
  .who p {max-width:calc(100vw - 145px)}
 }
+.clip-feature{padding:40px 0;border-block:1px solid var(--color-border);scroll-margin-top:20px}
+.clip-feature .btn{width:fit-content;margin-top:22px}
+.tiles .clippy,.clip-demo{background:#c4eaf3;color:#142d34}
+.clip-demo{border-radius:18px;padding:clamp(16px,2vw,28px);font-size:15px;line-height:1.5}
+.clip-bar,.clip-step,.clip-sites{display:flex;align-items:center;gap:8px}
+.clip-bar{font:13px monospace}
+.clip-sites{margin:18px 0 12px}
+.clip-sites button,.clip-step{border-radius:9px;font-weight:600;font-size:14px;padding:10px 15px;color:#142d34;background:#ffffff85}
+.clip-sites button[aria-pressed=true],.clip-step{background:#143943;color:white}
+.clip-demo button:hover{background:#14627c;color:white}
+.clip-screen{background:#14252d;color:#ecfaff;border-radius:10px;padding:17px;font-size:14px}
+.clip-screen code{color:#96e6ca;display:block;margin-bottom:7px}
+.clip-response{margin:16px 0;min-height:86px}
+.clip-response strong{display:block;margin-bottom:4px;color:#142d34}

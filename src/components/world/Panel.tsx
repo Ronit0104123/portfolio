@@ -7,7 +7,8 @@ import { PromptTest } from "@/components/PromptTest";
 import { Desk } from "@/components/play/Desk";
 import { JobToy } from "@/components/play/JobToy";
 import { ProjectToy } from "@/components/play/ProjectToy";
-import { conversa, experience, profile, projects, skills, socials, voiceLine } from "@/lib/content";
+import { ClippyDemo } from "../play/ClippyDemo";
+import { clippy, conversa, experience, profile, projects, skills, socials, voiceLine } from "@/lib/content";
 import type { Target } from "./places";
 
 type Props = { id: Target; onClose: () => void; onGo: (id: Target) => void };
@@ -17,7 +18,8 @@ const NEXT: Partial<Record<Target, [Target, string]>> = {
   gnani: ["100x", "Next: 100x"],
   "100x": ["gsoc", "Next: GSoC '25"],
   gsoc: ["conversa", "Next: Conversa"],
-  conversa: ["justexecute", "Next: JustExecute"],
+  conversa: ["clippy", "Next: Clippy"],
+  clippy: ["justexecute", "Next: JustExecute"],
   justexecute: ["pagelead", "Next: PageLead"],
   pagelead: ["vouch", "Next: Vouch"],
   vouch: ["mail", "Last stop: say hello"],
@@ -64,6 +66,7 @@ function Computer({ onGo }: { onGo: Props["onGo"] }) {
       live: "",
       github: "",
     },
+    { ...clippy, id: "clippy", live: "" },
     ...projects.map((p) => ({ ...p, id: p.name.toLowerCase() })),
   ];
   return (
@@ -133,6 +136,10 @@ function Content({ id, onGo }: { id: Target; onGo: Props["onGo"] }) {
       </>
     );
   if (id === "conversa") return <Conversa />;
+  if (id === "clippy") return <>
+    <small>Chrome extension</small><h2>{clippy.name}</h2><p>{clippy.summary}</p>
+    <ClippyDemo/><p>{clippy.details}</p><a className="btn" href={clippy.github} target="_blank" rel="noopener">View on GitHub <ArrowUpRight size={16}/></a>
+  </>;
   if (id === "phone")
     return (
       <>

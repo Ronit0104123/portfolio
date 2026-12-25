@@ -11,6 +11,7 @@ const FACTS: Record<string, [string, string]> = {
   conversa: ["77% → 86%", "pass rate, 880 simulated calls"],
   justexecute: ["1 sentence in", "90-day plan out"],
   pagelead: ["Paste a URL", "get a lead-gen chatbot"],
+  clippy: ["3 hint levels", "from nudge to walkthrough"],
   vouch: ["0 to 100", "one score, six dimensions"],
 };
 
@@ -156,7 +157,7 @@ export function buildScene(night: () => boolean) {
   // Roads: two streets joined by two cross streets
   const road = (x: number, z: number, w: number, d: number) =>
     box(scene, "#eee5cf", [w, 0.03, d], [x, 0, z], { r: 0, shadow: false });
-  road(24, 5, 34, 2.4);
+  road(25, 5, 36, 2.4);
   road(20, 19, 44, 2.4);
   road(7, 10.4, 2.4, 19.6);
   road(41, 12, 2.4, 16.4);
@@ -249,7 +250,7 @@ export function buildScene(night: () => boolean) {
   const trees: [number, number, number, number][] = [
     [-6.4, -6, 1.3, 1], [-6.6, -1.5, 1.1, 0], [-6.3, 4.6, 1.2, 1], [-2, -6.3, 1.2, 0], [3.5, -6.4, 1.1, 1],
     [8.2, -5.6, 1.4, 0], [19, -5.6, 1.2, 1], [19, 0.6, 0.8, 0], [29, 0.6, 0.8, 0], [29, -5.8, 1.3, 0], [39.6, -5, 1.4, 1],
-    [43, 1, 1.2, 0], [43.4, 9, 1.1, 1], [43, 17, 1.2, 0], [-6, 11, 1.2, 0], [-6.2, 17, 1.1, 1],
+    [44, -6, 1.2, 0], [43.4, 9, 1.1, 1], [43, 17, 1.2, 0], [-6, 11, 1.2, 0], [-6.2, 17, 1.1, 1],
     [19, 14.4, 0.85, 0], [29, 14.4, 0.85, 0], [38.4, 11, 0.9, 1], [10, 23, 0.9, 1], [26.5, 23.2, 0.9, 0], [37, 23, 1, 1], [-4, 22.8, 0.9, 0],
   ];
   const forest = group(scene);

@@ -4,6 +4,7 @@ import { PromptTest } from "@/components/PromptTest";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MobileMenu } from "@/components/MobileMenu";
 import { World } from "@/components/world/World";
+import { ClippyDemo } from "@/components/play/ClippyDemo";
 import { ProjectToy } from "@/components/play/ProjectToy";
 import { JobToy } from "@/components/play/JobToy";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
@@ -11,6 +12,7 @@ import {
   nav,
   profile,
   projects,
+  clippy,
   conversa,
   socials,
   experience,
@@ -149,6 +151,24 @@ export default function Home() {
               </details>
             </div>
             <PromptTest />
+          </article>
+          <article className="feature clip-feature" id="clippy">
+            <div>
+              <small>Chrome extension · Dec 2026</small>
+              <h3>{clippy.name}</h3>
+              <strong>{clippy.subtitle}</strong>
+              <p>{clippy.summary}</p>
+              <p>{clippy.details}</p>
+              <a
+                className="btn primary"
+                href={clippy.github}
+                target="_blank"
+                rel="noopener"
+              >
+                Code and installation <ArrowUpRight size={17} />
+              </a>
+            </div>
+            <ClippyDemo />
           </article>
           <div className="cards">
             {projects.map((p) => (

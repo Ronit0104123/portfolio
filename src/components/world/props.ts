@@ -12,6 +12,17 @@ const ORANGE = "#ff6028";
 /** The one thing each building is about. Built twice: on the roof and, larger, inside. */
 export function signature(id: Building["id"], g: THREE.Group): Tick {
   switch (id) {
+    case "clippy": {
+      const clip = group(g,0,1.15,0);
+      const points = [[0.14,0.42],[0.14,-0.4],[0,-0.56],[-0.16,-0.4],[-0.16,0.66],[0.1,0.94],[0.42,0.7],[0.42,-0.52],[0.04,-0.91],[-0.46,-0.55],[-0.46,0.52]];
+      const curve = new THREE.CatmullRomCurve3(points.map(([x,y])=>new THREE.Vector3(x,y,0)));
+      clip.add(mesh(new THREE.TubeGeometry(curve,64,0.085,8,false),mat("#14627c")));
+      return (t,b) => {
+        clip.rotation.z = -0.5 + Math.sin(t*2)*0.12;
+        clip.rotation.y = b*Math.PI*2;
+        clip.position.y = 1.18+Math.sin(t*3)*0.08;
+      };
+    }
     case "gnani": {
       const bars = Array.from({ length: 11 }, (_, i) =>
         box(g, i % 3 ? ORANGE : CREAM, [0.16, 1, 0.16], [(i - 5) * 0.25, 0.4, 0], { r: 0.07, glow: 0.35 }),

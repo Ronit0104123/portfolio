@@ -7,6 +7,7 @@ export type PlaceId =
   | "conversa"
   | "justexecute"
   | "pagelead"
+  | "clippy"
   | "vouch";
 export type SpotId = "desk" | "shelf" | "mail" | "phone" | "bed" | "coffee" | "lamp" | "duck";
 export type Target = PlaceId | SpotId;
@@ -23,7 +24,7 @@ export type Building = {
 
 export const FOOT = { w: 7, d: 6, h: 3.4 };
 export const HOUSE = { w: 8, d: 7, h: 3 };
-export const LAND = { x0: -8, x1: 45, z0: -8, z1: 25 };
+export const LAND = { x0: -8, x1: 47, z0: -8, z1: 25 };
 
 export const buildings: Building[] = [
   { id: "gnani", name: "Gnani.ai", kind: "work", x: 14, z: -1, wall: "#f3e3d3", trim: "#ff6028" },
@@ -32,6 +33,7 @@ export const buildings: Building[] = [
   { id: "conversa", name: "Conversa", kind: "product", x: 0, z: 13, wall: "#ffd9a8", trim: "#b5400f" },
   { id: "justexecute", name: "JustExecute", kind: "product", x: 14, z: 13, wall: "#d5cdfa", trim: "#5a4bb0" },
   { id: "pagelead", name: "PageLead", kind: "product", x: 24, z: 13, wall: "#ffc4ad", trim: "#cb400e" },
+  { id: "clippy", name: "Clippy", kind: "product", x: 42, z: -1, wall: "#abe1ee", trim: "#14627c" },
   { id: "vouch", name: "Vouch", kind: "product", x: 34, z: 13, wall: "#c5e0c9", trim: "#32975d" },
 ];
 
@@ -42,6 +44,7 @@ export const DESK_STAND = 95;
 
 /** Turns "show me your projects" into somewhere to go. First match wins. */
 const intents: [RegExp, Target | "map" | "resume" | "sit" | "stand" | "night"][] = [
+  [/clippy|leet\s?code|you\s?tube|\byt\b|extension/, "clippy"],
   [/\bmap\b|overview|tour\b/, "map"],
   [/\bcall\b|phone|\bring\b|speak/, "phone"],
   [/\bstand(ing)?\b|raise.*desk/, "stand"],

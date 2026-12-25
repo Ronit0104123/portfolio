@@ -38,16 +38,16 @@ export function buildRoom(parent: THREE.Object3D, nav: Nav) {
       c.fillStyle = "#a6f0c1";
       c.font = `600 30px ui-monospace, monospace`;
       c.fillText("ronit-os ~/projects", 32, 40);
-      ["Conversa", "JustExecute", "PageLead", "Vouch"].forEach((name, i) => {
+      ["Conversa", "JustExecute", "PageLead", "Vouch", "Clippy"].forEach((name, i) => {
         const x = 40 + (i % 2) * 480;
-        const y = 96 + Math.floor(i / 2) * 220;
-        c.fillStyle = ["#ffd9a8", "#d5cdfa", "#ffc4ad", "#c5e0c9"][i];
+        const y = 96 + Math.floor(i / 2) * 147;
+        c.fillStyle = ["#ffd9a8", "#d5cdfa", "#ffc4ad", "#c5e0c9", "#abe1ee"][i];
         c.beginPath();
-        c.roundRect(x, y, 450, 195, 22);
+        c.roundRect(x, y, i === 4 ? 930 : 450, 129, 22);
         c.fill();
         c.fillStyle = "#191916";
         c.font = `700 52px ${FONT}`;
-        c.fillText(name, x + 32, y + 115);
+        c.fillText(name, x + 32, y + 82);
       });
     },
     true,
