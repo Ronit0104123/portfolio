@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { profile } from "@/lib/content";
 import type { Engine, Zone } from "./engine";
-import { DESK_MAX, DESK_MIN, buildings, understand, type Building, type Destination, type Target } from "./places";
+import { DESK_MAX, DESK_MIN, HQ, buildings, understand, type Building, type Destination, type Target } from "./places";
 import { Panel } from "./Panel";
 
 // Only visitors whose browser cannot run the 3D world download this.
@@ -41,7 +41,7 @@ const ASKS: [string, Destination][] = [
 
 const ACTIONS: Record<Exclude<Destination, Building["id"]>, string> = {
   desk: "Open the laptop · Projects and terminal",
-  home: "Walk back to my room",
+  home: "Walk back to my HQ",
   shelf: "Visit the bookshelf · Skills and education",
   mail: "Visit the post box · Contact me",
   phone: "Visit the phone booth · Call my AI",
@@ -70,9 +70,9 @@ const REPLY: Partial<Record<Target, string>> = {
   phone: "My AI picks up. Phone booth’s this way.",
   coffee: "Good idea.",
   bed: "If you insist.",
-  home: "Back to my room.",
+  home: "Back to HQ.",
   gnani: "I work at Gnani.ai. Let’s walk over.",
-  "100x": "100x is down the street. Come on.",
+  "100x": "100x.bot is down the street. Come on.",
   gsoc: "Google Summer of Code, summer of ’25. This way.",
 };
 
@@ -229,7 +229,7 @@ export function World() {
     engine.current?.inspect(buildings[(current + direction + buildings.length) % buildings.length]);
   }
   const here =
-    zone === "street" ? "Outside" : zone === "home" ? "Ronit’s room" : buildings.find((b) => b.id === zone)?.name;
+    zone === "street" ? "Outside" : zone === "home" ? HQ : buildings.find((b) => b.id === zone)?.name;
 
   return (
     <div
@@ -244,7 +244,7 @@ export function World() {
 
       <div className="labels" hidden={!map || !!preview}>
         {[
-          { id: "home", name: "Ronit’s room", kind: "me" },
+          { id: "home", name: HQ, kind: "me" },
           ...buildings,
           { id: "mail", name: "Contact", kind: "me" },
           { id: "phone", name: "Call my AI", kind: "me" },

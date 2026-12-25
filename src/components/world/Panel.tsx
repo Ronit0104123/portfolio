@@ -15,10 +15,10 @@ type Props = { id: Target; onClose: () => void; onGo: (id: Target) => void };
 
 const JOBS: Partial<Record<Target, number>> = { gnani: 0, "100x": 1, gsoc: 2 };
 const NEXT: Partial<Record<Target, [Target, string]>> = {
-  gnani: ["100x", "Next: 100x"],
-  "100x": ["gsoc", "Next: GSoC '25"],
-  gsoc: ["conversa", "Next: Conversa"],
-  conversa: ["clippy", "Next: Clippy"],
+  gsoc: ["gnani", "Next: Gnani.ai"],
+  gnani: ["conversa", "Next: Conversa"],
+  conversa: ["100x", "Next: 100x.bot"],
+  "100x": ["clippy", "Next: Clippy"],
   clippy: ["justexecute", "Next: JustExecute"],
   justexecute: ["pagelead", "Next: PageLead"],
   pagelead: ["vouch", "Next: Vouch"],

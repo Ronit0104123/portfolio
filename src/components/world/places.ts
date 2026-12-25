@@ -16,35 +16,13 @@ export type Building = {
   trim: string;
 };
 
+export const HQ = "Ronit’s HQ";
 export const FOOT = { w: 7, d: 6, h: 3.4 };
 export const HOUSE = { w: 8, d: 7, h: 3 };
 export const LAND = { x0: -8, x1: 47, z0: -8, z1: 25 };
 
+/** In tour order. The first four line the street outside the front door. */
 export const buildings: Building[] = [
-  {
-    id: "gnani",
-    theme: "Voice AI studio",
-    description:
-      "Debug a customer call and see how I handle voicemail, busy callers and repeated prompts in production.",
-    name: "Gnani.ai",
-    kind: "work",
-    x: 14,
-    z: -1,
-    wall: "#f3e3d3",
-    trim: "#ff6028",
-  },
-  {
-    id: "100x",
-    theme: "Automation factory",
-    description:
-      "Follow a purchase order through a NetSuite workflow, then compare manual testing with an AI agent.",
-    name: "100x",
-    kind: "work",
-    x: 24,
-    z: -1,
-    wall: "#cbc2f6",
-    trim: "#4b3f94",
-  },
   {
     id: "gsoc",
     theme: "Network observatory",
@@ -52,10 +30,22 @@ export const buildings: Building[] = [
       "Explore internet infrastructure by expanding connected nodes, just like the graph feature I built for IYP Browser.",
     name: "GSoC '25",
     kind: "work",
-    x: 34,
+    x: 14,
     z: -1,
     wall: "#b7d6bc",
     trim: "#2d5a3d",
+  },
+  {
+    id: "gnani",
+    theme: "Voice AI studio",
+    description:
+      "Debug a customer call and see how I handle voicemail, busy callers and repeated prompts in production.",
+    name: "Gnani.ai",
+    kind: "work",
+    x: 24,
+    z: -1,
+    wall: "#f3e3d3",
+    trim: "#ff6028",
   },
   {
     id: "conversa",
@@ -63,10 +53,33 @@ export const buildings: Building[] = [
     description: "Test a prompt change against simulated calls. A higher pass rate can hide a new failure.",
     name: "Conversa",
     kind: "product",
-    x: 0,
-    z: 13,
+    x: 34,
+    z: -1,
     wall: "#ffd9a8",
     trim: "#b5400f",
+  },
+  {
+    id: "100x",
+    theme: "Automation factory",
+    description:
+      "Follow a purchase order through a NetSuite workflow, then compare manual testing with an AI agent.",
+    name: "100x.bot",
+    kind: "work",
+    x: 42,
+    z: -1,
+    wall: "#cbc2f6",
+    trim: "#4b3f94",
+  },
+  {
+    id: "clippy",
+    theme: "Coding study hall",
+    description: "Try a LeetCode or YouTube example and ask for hints one step at a time.",
+    name: "Clippy",
+    kind: "product",
+    x: 0,
+    z: 13,
+    wall: "#abe1ee",
+    trim: "#14627c",
   },
   {
     id: "justexecute",
@@ -89,17 +102,6 @@ export const buildings: Building[] = [
     z: 13,
     wall: "#ffc4ad",
     trim: "#cb400e",
-  },
-  {
-    id: "clippy",
-    theme: "Coding study hall",
-    description: "Try a LeetCode or YouTube example and ask for hints one step at a time.",
-    name: "Clippy",
-    kind: "product",
-    x: 42,
-    z: -1,
-    wall: "#abe1ee",
-    trim: "#14627c",
   },
   {
     id: "vouch",
@@ -129,7 +131,7 @@ const intents: [RegExp, Destination][] = [
   [/\bsit\b|\blower\b/, "sit"],
   [/r[eé]sum[eé]|\bcv\b/, "resume"],
   [/gnani|current(ly)? (job|work)|where do you work/, "gnani"],
-  [/100\s?x|netsuite|automation/, "100x"],
+  [/100\s?x|netsuite|automation|\byc\b|y combinator/, "100x"],
   [/gsoc|summer of code|ihr|open source|internet health/, "gsoc"],
   [/conversa|hinglish/, "conversa"],
   [/just\s?execute|validat/, "justexecute"],
@@ -147,7 +149,7 @@ const intents: [RegExp, Destination][] = [
   [/night|dark|\bday\b|light mode/, "night"],
   [/lamp|light/, "lamp"],
   [/duck|debug/, "duck"],
-  [/home|room|house|\bback\b|follow/, "home"],
+  [/home|room|house|\bhq\b|\bback\b|follow/, "home"],
 ];
 
 export function understand(text: string) {

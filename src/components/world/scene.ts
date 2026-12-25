@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { FONT, bake, ball, box, clearMats, cyl, ease, group, mat, mesh, panel } from "./kit";
 import { Nav } from "./nav";
-import { FOOT, HOUSE, LAND, buildings, type PlaceId } from "./places";
+import { FOOT, HOUSE, HQ, LAND, buildings, type PlaceId } from "./places";
 import { decorate } from "./landmarks";
 import { sign, signature, tree, type Tick } from "./props";
 
@@ -296,11 +296,11 @@ export function buildScene(night: () => boolean) {
     floor: "#d9b48a",
     door: "east",
   });
-  const plate = sign(h.cut, "Ronit’s room", "#191916", 2.6);
+  const plate = sign(h.cut, "Come on in", "#191916", 2.6);
   plate.rotation.y = Math.PI / 2;
   plate.position.set(HOUSE.w / 2 + 0.11, 2.6, 1.5);
   box(h.roof, "#b5400f", [0.7, 1.1, 0.7], [-2.4, HOUSE.h + 0.2, -1.5]);
-  sign(h.roof, "Start here", "#191916", 3).position.set(0, HOUSE.h + 0.75, HOUSE.d / 2 - 0.4);
+  sign(h.roof, HQ, "#191916", 3).position.set(0, HOUSE.h + 0.75, HOUSE.d / 2 - 0.4);
   shells.unshift({
     face: h.face,
     hides: h.hides,

@@ -5,7 +5,7 @@ import { bindGestures } from "./gestures";
 import { Avatar } from "./avatar";
 import { ball, box, ease, group } from "./kit";
 import type { Pt } from "./nav";
-import { DESK_STAND, LAND, buildings, type PlaceId, type Building, type Target } from "./places";
+import { DESK_STAND, HQ, LAND, buildings, type PlaceId, type Building, type Target } from "./places";
 import { DESK, buildRoom } from "./room";
 import { buildScene } from "./scene";
 
@@ -311,7 +311,7 @@ export function createEngine(
   }
 
   const NAMES: Record<string, string> = {
-    home: "Ronit’s room",
+    home: HQ,
     desk: "Open the laptop: projects",
     shelf: "About me and skills",
     mail: "Get in touch",
