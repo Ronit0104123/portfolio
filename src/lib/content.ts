@@ -77,6 +77,8 @@ export const experience = [
   },
   {
     org: "100x",
+    label: "100x.bot",
+    note: "YC S22 startup",
     role: "AI Agents Developer",
     period: "Aug 2025 – Dec 2025",
     location: profile.location,

@@ -120,9 +120,10 @@ function Content({ id }: { id: Target }) {
     return (
       <>
         <small>
+          {e.note && `${e.note} · `}
           {e.period} · {e.location}
         </small>
-        <h2>{e.org}</h2>
+        <h2>{e.label ?? e.org}</h2>
         <strong>{e.role}</strong>
         {e.bullets.map((b) => (
           <p key={b}>{b}</p>

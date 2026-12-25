@@ -216,8 +216,9 @@ export default function Home() {
               id={e.org === "100x" ? "testing" : undefined}
             >
               <div>
-                <h3>{e.org}</h3>
+                <h3>{e.label ?? e.org}</h3>
                 <small>
+                  {e.note && `${e.note} · `}
                   {e.period} · {e.location}
                 </small>
                 <strong>{e.role}</strong>
