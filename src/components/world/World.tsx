@@ -2,16 +2,29 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowDown, ArrowUp, Laptop, Map as MapIcon, Send } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Orbit,
+  RotateCcw,
+  RotateCw,
+  ChevronUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Move,
+  Crosshair,
+  Plus,
+  Minus,
+  DoorOpen,
+  Footprints,
+  Laptop,
+  Map as MapIcon,
+  Send,
+} from "lucide-react";
 import { profile } from "@/lib/content";
 import type { Engine, Zone } from "./engine";
-import {
-  DESK_MAX,
-  DESK_MIN,
-  buildings,
-  understand,
-  type Target,
-} from "./places";
+import { DESK_MAX, DESK_MIN, buildings, understand, type Building, type Target } from "./places";
 import { Panel } from "./Panel";
 
 // Only visitors whose browser cannot run the 3D world download this.
@@ -19,8 +32,8 @@ const Desk = dynamic(() => import("../play/Desk").then((m) => m.Desk));
 
 const ASKS: [string, string][] = [
   ["Projects", "show me your projects"],
-  ["Experience", "where do you work?"],
-  ["About & skills", "tell me about you"],
+  ["Work", "where do you work?"],
+  ["Skills", "tell me about you"],
   ["Call my AI", "can I call you?"],
   ["Contact", "how do I contact you?"],
 ];
@@ -38,6 +51,16 @@ const REPLY: Partial<Record<Target, string>> = {
   gsoc: "Google Summer of Code, summer of ’25. This way.",
 };
 
+const controls = [
+  ["left", "Rotate left (Q)", RotateCcw],
+  ["right", "Rotate right (E)", RotateCw],
+  ["up", "Tilt toward overhead view", ChevronUp],
+  ["down", "Tilt toward ground view", ChevronDown],
+  ["in", "Zoom in (+)", Plus],
+  ["out", "Zoom out (−)", Minus],
+  ["reset", "Reset camera (R)", Crosshair],
+] as const;
+
 export function World() {
   const host = useRef<HTMLDivElement>(null);
   const bubble = useRef<HTMLDivElement>(null);
@@ -48,16 +71,16 @@ export function World() {
   const [zone, setZone] = useState<Zone>("home");
   const [open, setOpen] = useState<Target | null>(null);
   const [map, setMap] = useState(false);
+  const [preview, setPreview] = useState<Building | null>(null);
+  const [tools, setTools] = useState(false);
+  const [pan, setPan] = useState(false);
   const [visited, setVisited] = useState<string[]>([]);
   const [walking, setWalking] = useState(false);
   const [desk, setDesk] = useState(74);
   const [say, setSay] = useState({ text: "Hi, I’m Ronit. Where should we go?", n: 0 });
   const [ask, setAsk] = useState("");
 
-  const speak = useCallback(
-    (text: string) => setSay((s) => ({ text, n: s.n + 1 })),
-    [],
-  );
+  const speak = useCallback((text: string) => setSay((s) => ({ text, n: s.n + 1 })), []);
 
   useEffect(() => {
     let live = true;
@@ -77,15 +100,20 @@ export function World() {
             zone: setZone,
             open(id) {
               setOpen(id);
-              if (buildings.some(b => b.id === id)) {
-                setVisited(prev => prev.includes(id) ? prev : [...prev, id]);
+              if (buildings.some((b) => b.id === id)) {
+                setVisited((prev) => (prev.includes(id) ? prev : [...prev, id]));
               }
             },
             close: () => setOpen(null),
             say: speak,
             desk: setDesk,
             walking: setWalking,
-            map: setMap,
+            preview: setPreview,
+            map(value) {
+              setMap(value);
+              setPan(false);
+              setTools(false);
+            },
           },
         );
         engine.current = made;
@@ -109,6 +137,7 @@ export function World() {
 
   const close = useCallback(() => {
     setOpen(null);
+    setTools(false);
     engine.current?.release();
   }, []);
 
@@ -162,16 +191,16 @@ export function World() {
       </div>
     );
 
+  function browse(direction: number) {
+    const current = preview ? buildings.indexOf(preview) : -1;
+    engine.current?.inspect(buildings[(current + direction + buildings.length) % buildings.length]);
+  }
   const here =
-    zone === "street"
-      ? "Outside"
-      : zone === "home"
-        ? "Ronit’s room"
-        : buildings.find((b) => b.id === zone)?.name;
+    zone === "street" ? "Outside" : zone === "home" ? "Ronit’s room" : buildings.find((b) => b.id === zone)?.name;
 
   return (
     <div
-      className={`world ${status} ${open ? "busy" : ""} ${map ? "mapped" : ""}`}
+      className={`world ${status} ${open ? "busy" : ""} ${map ? "mapped" : ""} ${preview ? "inspecting" : ""} ${pan ? "panning" : ""}`}
       role="region"
       aria-label="Interactive 3D map of Ronit’s work"
       data-zone={zone}
@@ -180,8 +209,13 @@ export function World() {
       <div className="stage" ref={host} />
       {status === "loading" && <p className="loading">Building the world…</p>}
 
-      <div className="labels">
-        {[{ id: "home", name: "Ronit’s room", kind: "me" }, ...buildings, { id: "mail", name: "Contact", kind: "me" }, { id: "phone", name: "Call my AI", kind: "me" }].map((b) => (
+      <div className="labels" hidden={!map || !!preview}>
+        {[
+          { id: "home", name: "Ronit’s room", kind: "me" },
+          ...buildings,
+          { id: "mail", name: "Contact", kind: "me" },
+          { id: "phone", name: "Call my AI", kind: "me" },
+        ].map((b) => (
           <button
             type="button"
             key={b.id}
@@ -193,9 +227,10 @@ export function World() {
               if (el) labels.current.set(b.id, el);
               else labels.current.delete(b.id);
             }}
-            onClick={() => go(b.id as Target)}
+            onClick={() => ("theme" in b ? engine.current?.inspect(b) : go(b.id as Target))}
           >
             {b.name}
+            {"theme" in b && <span>{b.theme}</span>}
           </button>
         ))}
       </div>
@@ -214,21 +249,109 @@ export function World() {
         </small>
       </div>
 
+      {!open && status === "ready" && (
+        <>
+          {!map && !walking && zone !== "street" && (
+            <div className="door-actions">
+              <button onClick={() => engine.current?.leaveRoom()}>
+                <DoorOpen size={16} />
+                Go outside
+              </button>
+              {zone !== "home" && <button onClick={() => go(zone)}>Try demo</button>}
+            </div>
+          )}
+          {!map && (
+            <button
+              aria-label="Camera tools"
+              aria-expanded={tools}
+              className="camera-toggle"
+              onClick={() => setTools(!tools)}
+            >
+              <Orbit size={18} />
+            </button>
+          )}
+          {!map && !tools && zone === "street" && (
+            <div
+              className="thumbstick"
+              aria-label="Drag to walk"
+              role="group"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerMove={(e) => {
+                if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                const r = e.currentTarget.getBoundingClientRect();
+                const x = e.clientX - r.left - r.width / 2,
+                  y = e.clientY - r.top - r.height / 2;
+                const scale = 25 / Math.max(25, Math.hypot(x, y));
+                e.currentTarget.style.setProperty("--stick", `translate(${x * scale}px,${y * scale}px)`);
+                engine.current?.steer(x / 25, y / 25);
+              }}
+              onLostPointerCapture={(e) => {
+                engine.current?.steer(0, 0);
+                e.currentTarget.style.removeProperty("--stick");
+              }}
+            >
+              <Move size={18} />
+            </div>
+          )}
+          <div className={`camera-pad ${tools ? "expanded" : ""}`} role="group" aria-label="Camera controls">
+            {controls.map(([key, label, Icon]) => (
+              <button
+                key={key}
+                type="button"
+                title={label}
+                aria-label={label}
+                onClick={() => engine.current?.command(key)}
+              >
+                <Icon size={17} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       <div className="hud-right">
         <button type="button" aria-pressed={map} onClick={() => engine.current?.toggleMap()}>
-          <MapIcon size={17} /> {map ? "Back" : "Map"}
+          <MapIcon size={17} /> {map ? "Follow" : "Map"}
         </button>
-        {walking && <button type="button" className="skip-trip" onClick={() => engine.current?.finishWalk()}>Skip walk →</button>}
+        {map && (
+          <button
+            aria-pressed={pan}
+            title="Switch between dragging to pan or orbit"
+            onClick={() => {
+              engine.current?.setPan(!pan);
+              setPan(!pan);
+            }}
+          >
+            <Move size={16} />
+            Pan
+          </button>
+        )}
+        {walking && (
+          <button type="button" className="skip-trip" onClick={() => engine.current?.finishWalk()}>
+            Skip walk →
+          </button>
+        )}
         {zone === "home" && !map && !walking && (
           <div className="desk-control" role="group" aria-label="Desk height">
             <b>
               {desk}
               <small>cm</small>
             </b>
-            <button type="button" disabled={desk >= DESK_MAX} aria-label="Raise desk" onClick={() => lift(desk + 8)}>
+            <button
+              type="button"
+              disabled={desk >= DESK_MAX}
+              aria-label="Raise desk"
+              onClick={() => lift(desk + 8)}
+            >
               <ArrowUp size={17} />
             </button>
-            <button type="button" disabled={desk <= DESK_MIN} aria-label="Lower desk" onClick={() => lift(desk - 8)}>
+            <button
+              type="button"
+              disabled={desk <= DESK_MIN}
+              aria-label="Lower desk"
+              onClick={() => lift(desk - 8)}
+            >
               <ArrowDown size={17} />
             </button>
             <button type="button" onClick={() => lift(74)}>
@@ -245,9 +368,48 @@ export function World() {
       </div>
 
       <div className="ask">
-        {map && <div className="map-key">
-          <span>Work</span><span>Projects</span><b>{visited.length}/{buildings.length} visited</b>
-        </div>}
+        {map &&
+          (preview ? (
+            <div className="tour-stop" aria-live="polite">
+              <div className="tour-heading">
+                <button aria-label="Previous building" onClick={() => browse(-1)}>
+                  <ChevronLeft size={19} />
+                </button>
+                <div>
+                  <strong>{preview.name}</strong>
+                  <span>{preview.theme}</span>
+                </div>
+                <button aria-label="Next building" onClick={() => browse(1)}>
+                  <ChevronRight size={19} />
+                </button>
+              </div>
+              <p>{preview.description}</p>
+              <div className="tour-buttons">
+                <button onClick={() => engine.current?.inspect(null)}>Full map</button>
+                <button onClick={() => go(preview.id)}>
+                  <Footprints size={16} /> Walk inside
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="map-key">
+                <span>Work</span>
+                <span>Projects</span>
+                <b>
+                  {visited.length}/{buildings.length} visited
+                </b>
+                <button type="button" onClick={() => browse(1)}>
+                  Tour →
+                </button>
+              </div>
+              <p className="map-hint">
+                {pan
+                  ? "Drag to pan · Turn Pan off to rotate"
+                  : "Drag to rotate and tilt · Pinch or scroll to zoom"}
+              </p>
+            </>
+          ))}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -277,8 +439,8 @@ export function World() {
           ))}
         </div>
         <p>
-          <span className="keys">Arrow keys or WASD to walk. </span>Click the ground, a building or anything in
-          the room. <a href="#intro">Skip to portfolio ↓</a>
+          <span className="keys">WASD or arrows to walk · </span>Tap to move · Drag to rotate ·{" "}
+          <a href="#intro">Skip to portfolio ↓</a>
         </p>
       </div>
 

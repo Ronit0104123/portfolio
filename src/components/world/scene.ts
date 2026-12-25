@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { FONT, bake, ball, box, clearMats, cyl, ease, group, mat, mesh, panel } from "./kit";
 import { Nav } from "./nav";
 import { FOOT, HOUSE, LAND, buildings, type PlaceId } from "./places";
+import { decorate } from "./landmarks";
 import { sign, signature, tree, type Tick } from "./props";
 
 const FACTS: Record<string, [string, string]> = {
@@ -22,16 +23,28 @@ export type Shell = {
   w: number;
   d: number;
   open: number;
+  reveal: (camera: THREE.Vector3, subject: THREE.Vector3 | null, selected: boolean) => void;
   poke: () => void;
   tick: (t: number, dt: number, open: boolean, near: boolean) => void;
 };
 
-/** Walls, door and roof. South and east walls sink and the roof lifts when you are inside. */
+/** Walls, door and roof. Each wall can drop independently as the camera orbits. */
 function shell(
   scene: THREE.Scene,
   nav: Nav,
   glass: THREE.Material,
-  o: { id: PlaceId; x: number; z: number; w: number; d: number; h: number; wall: string; trim: string; floor: string; door: "south" | "east" },
+  o: {
+    id: PlaceId;
+    x: number;
+    z: number;
+    w: number;
+    d: number;
+    h: number;
+    wall: string;
+    trim: string;
+    floor: string;
+    door: "south" | "east";
+  },
 ) {
   const g = group(scene, o.x, 0, o.z);
   g.userData.act = o.id;
@@ -39,12 +52,16 @@ function shell(
   const T = 0.18;
   const floor = box(g, o.floor, [w, 0.05, d], [0, 0, 0], { r: 0, shadow: false });
   floor.userData.floor = true;
-  box(g, o.wall, [w, h, T], [0, 0, -d / 2], { r: 0.02 });
-  box(g, o.wall, [T, h, d], [-w / 2, 0, 0], { r: 0.02 });
+  const north = group(g),
+    west = group(g),
+    east = group(g),
+    front = group(g);
+  box(north, o.wall, [w, h, T], [0, 0, -d / 2], { r: 0.02 });
+  box(west, o.wall, [T, h, d], [-w / 2, 0, 0], { r: 0.02 });
   nav.block(o.x, o.z - d / 2, w, T);
   nav.block(o.x - w / 2, o.z, T, d);
 
-  const cut = group(g);
+  const cut = o.door === "south" ? front : east;
   const GAP = 1.7;
   const south = o.door === "south";
   const span = south ? w : d;
@@ -66,19 +83,20 @@ function shell(
   }
   if (south) {
     box(cut, o.wall, [GAP, h - 2.2, T], [0, 2.2, d / 2], { r: 0.02 });
-    box(cut, o.wall, [T, h, d], [w / 2, 0, 0], { r: 0.02 });
+    box(east, o.wall, [T, h, d], [w / 2, 0, 0], { r: 0.02 });
     nav.block(o.x + w / 2, o.z, T, d);
   } else {
     box(cut, o.wall, [T, h - 2.2, GAP], [w / 2, 2.2, at], { r: 0.02 });
-    box(cut, o.wall, [w, h, T], [0, 0, d / 2], { r: 0.02 });
+    box(front, o.wall, [w, h, T], [0, 0, d / 2], { r: 0.02 });
     nav.block(o.x, o.z + d / 2, w, T);
   }
   // Windows on the two walls the camera sees from outside.
   const pane = (x: number, z: number, side: boolean) => {
-    const frame = box(cut, "#fffefa", side ? [0.1, 1.1, 1.3] : [1.3, 1.1, 0.1], [x, 0.95, z]);
+    const face = side ? east : front;
+    const frame = box(face, "#fffefa", side ? [0.1, 1.1, 1.3] : [1.3, 1.1, 0.1], [x, 0.95, z]);
     const m = mesh(new THREE.BoxGeometry(side ? 0.12 : 1.1, 0.9, side ? 1.1 : 0.12), glass, false);
     m.position.copy(frame.position);
-    cut.add(m);
+    face.add(m);
   };
   if (south) {
     pane(-w / 2 + 1.35, d / 2 + 0.08, false);
@@ -91,9 +109,7 @@ function shell(
     pane(w / 2 + 0.08, -1.4, true);
   }
 
-  const hinge = south
-    ? group(cut, -GAP / 2, 0, d / 2)
-    : group(cut, w / 2, 0, at + GAP / 2);
+  const hinge = south ? group(cut, -GAP / 2, 0, d / 2) : group(cut, w / 2, 0, at + GAP / 2);
   if (!south) hinge.rotation.y = Math.PI / 2;
   const leaf = group(hinge);
   box(leaf, o.trim, [GAP, 2.15, 0.09], [GAP / 2, 0.03, 0]);
@@ -103,19 +119,43 @@ function shell(
   box(roof, o.trim, [w + 0.5, 0.24, d + 0.5], [0, h, 0], { r: 0.08 });
   box(roof, o.wall, [w - 0.3, 0.12, d - 0.3], [0, h + 0.24, 0]);
 
-  bake(cut);
+  [front, east].forEach((wall) => bake(wall));
   bake(leaf);
   bake(roof);
   const state = { open: 0, door: 0 };
+  const bounds = new THREE.Box3(
+    new THREE.Vector3(o.x - w / 2, 0, o.z - d / 2),
+    new THREE.Vector3(o.x + w / 2, h + 1, o.z + d / 2),
+  );
+  const sight = new THREE.Ray(),
+    hit = new THREE.Vector3();
   return {
     g,
     cut,
+    north,
+    west,
+    east,
+    front,
+    reveal(camera: THREE.Vector3, subject: THREE.Vector3 | null, selected: boolean) {
+      g.visible = true;
+      if (subject && !selected) {
+        sight.origin.copy(subject);
+        sight.direction.subVectors(camera, subject).normalize();
+        if (sight.intersectBox(bounds, hit) && hit.distanceToSquared(subject) < camera.distanceToSquared(subject))
+          g.visible = false;
+      }
+      const low = 1 - state.open * 0.94;
+      front.scale.y = camera.z > o.z + d / 2 ? low : 1;
+      north.scale.y = camera.z < o.z - d / 2 ? low : 1;
+      east.scale.y = camera.x > o.x + w / 2 ? low : 1;
+      west.scale.y = camera.x < o.x - w / 2 ? low : 1;
+    },
     roof,
     state,
     animate(dt: number, open: boolean, near: boolean) {
       state.open = ease(state.open, open ? 1 : 0, open ? 5 : 3.5, dt);
       state.door = ease(state.door, near ? 1 : 0, 7, dt);
-      cut.scale.y = 1 - state.open * 0.93;
+
       roof.position.y = state.open * 3.5;
       roof.scale.setScalar(Math.max(0.001, 1 - state.open));
       roof.visible = state.open < 0.9;
@@ -127,7 +167,12 @@ function shell(
 export function buildScene(night: () => boolean) {
   const scene = new THREE.Scene();
   const nav = new Nav();
-  const glass = new THREE.MeshStandardMaterial({ color: "#a9cde0", roughness: 0.3, emissive: "#ffcf7a", emissiveIntensity: 0 });
+  const glass = new THREE.MeshStandardMaterial({
+    color: "#a9cde0",
+    roughness: 0.3,
+    emissive: "#ffcf7a",
+    emissiveIntensity: 0,
+  });
   const bulb = new THREE.MeshStandardMaterial({ color: "#fff3cf", emissive: "#ffd98a", emissiveIntensity: 0.2 });
 
   // Lights
@@ -169,6 +214,7 @@ export function buildScene(night: () => boolean) {
   // Work and product buildings
   const shells: Shell[] = buildings.map((b) => {
     const s = shell(scene, nav, glass, { ...b, ...FOOT, floor: "#e9dfc8", door: "south" });
+    decorate(b, s);
     const board = sign(s.cut, b.name, b.trim, 3.2);
     board.position.set(0, 2.78, FOOT.d / 2 + 0.11);
 
@@ -180,7 +226,7 @@ export function buildScene(night: () => boolean) {
     const indoors = signature(b.id, inside);
     nav.block(b.x, b.z - 1.75, 3.1, 1.3);
     const [big, small] = FACTS[b.id];
-    const poster = panel(s.g, [2.3, 1.15], [0, 0, 0], (c, w, h) => {
+    const poster = panel(s.west, [2.3, 1.15], [0, 0, 0], (c, w, h) => {
       c.fillStyle = b.trim;
       c.fillRect(0, 0, w, h);
       c.fillStyle = "#fffefa";
@@ -208,6 +254,7 @@ export function buildScene(night: () => boolean) {
 
     let boost = 0;
     return {
+      reveal: s.reveal,
       id: b.id,
       x: b.x,
       z: b.z,
@@ -228,7 +275,14 @@ export function buildScene(night: () => boolean) {
 
   // Ronit's house
   const h = shell(scene, nav, glass, {
-    id: "home", x: 0, z: 0, ...HOUSE, wall: "#fbf4e4", trim: "#ff6028", floor: "#d9b48a", door: "east",
+    id: "home",
+    x: 0,
+    z: 0,
+    ...HOUSE,
+    wall: "#fbf4e4",
+    trim: "#ff6028",
+    floor: "#d9b48a",
+    door: "east",
   });
   const plate = sign(h.cut, "Ronit’s room", "#191916", 2.6);
   plate.rotation.y = Math.PI / 2;
@@ -236,7 +290,12 @@ export function buildScene(night: () => boolean) {
   box(h.roof, "#b5400f", [0.7, 1.1, 0.7], [-2.4, HOUSE.h + 0.2, -1.5]);
   sign(h.roof, "Start here", "#191916", 3).position.set(0, HOUSE.h + 0.75, HOUSE.d / 2 - 0.4);
   shells.unshift({
-    id: "home", x: 0, z: 0, w: HOUSE.w, d: HOUSE.d,
+    reveal: h.reveal,
+    id: "home",
+    x: 0,
+    z: 0,
+    w: HOUSE.w,
+    d: HOUSE.d,
     get open() {
       return h.state.open;
     },
@@ -248,24 +307,56 @@ export function buildScene(night: () => boolean) {
 
   // Greenery, lamps, benches
   const trees: [number, number, number, number][] = [
-    [-6.4, -6, 1.3, 1], [-6.6, -1.5, 1.1, 0], [-6.3, 4.6, 1.2, 1], [-2, -6.3, 1.2, 0], [3.5, -6.4, 1.1, 1],
-    [8.2, -5.6, 1.4, 0], [19, -5.6, 1.2, 1], [19, 0.6, 0.8, 0], [29, 0.6, 0.8, 0], [29, -5.8, 1.3, 0], [39.6, -5, 1.4, 1],
-    [44, -6, 1.2, 0], [43.4, 9, 1.1, 1], [43, 17, 1.2, 0], [-6, 11, 1.2, 0], [-6.2, 17, 1.1, 1],
-    [19, 14.4, 0.85, 0], [29, 14.4, 0.85, 0], [38.4, 11, 0.9, 1], [10, 23, 0.9, 1], [26.5, 23.2, 0.9, 0], [37, 23, 1, 1], [-4, 22.8, 0.9, 0],
+    [-6.4, -6, 1.3, 1],
+    [-6.6, -1.5, 1.1, 0],
+    [-6.3, 4.6, 1.2, 1],
+    [-2, -6.3, 1.2, 0],
+    [3.5, -6.4, 1.1, 1],
+    [8.2, -5.6, 1.4, 0],
+    [19, -5.6, 1.2, 1],
+    [19, 0.6, 0.8, 0],
+    [29, 0.6, 0.8, 0],
+    [29, -5.8, 1.3, 0],
+    [39.6, -5, 1.4, 1],
+    [44, -6, 1.2, 0],
+    [43.4, 9, 1.1, 1],
+    [43, 17, 1.2, 0],
+    [-6, 11, 1.2, 0],
+    [-6.2, 17, 1.1, 1],
+    [19, 14.4, 0.85, 0],
+    [29, 14.4, 0.85, 0],
+    [38.4, 11, 0.9, 1],
+    [10, 23, 0.9, 1],
+    [26.5, 23.2, 0.9, 0],
+    [37, 23, 1, 1],
+    [-4, 22.8, 0.9, 0],
   ];
   const forest = group(scene);
   trees.forEach(([x, z, s, k]) => {
     tree(forest, x, z, s, k);
     nav.block(x, z, 0.5, 0.5);
   });
-  for (const [x, z] of [[9.2, 6.8], [19, 6.8], [29, 6.8], [38.8, 6.8], [9.2, 17.2], [19, 17.2], [29, 17.2], [38.8, 17.2]]) {
+  for (const [x, z] of [
+    [9.2, 6.8],
+    [19, 6.8],
+    [29, 6.8],
+    [38.8, 6.8],
+    [9.2, 17.2],
+    [19, 17.2],
+    [29, 17.2],
+    [38.8, 17.2],
+  ]) {
     cyl(scene, "#23231f", [0.05, 0.08, 2.7], [x, 0, z], {}, 8);
     const head = mesh(new THREE.SphereGeometry(0.2, 14, 10), bulb, false);
     head.position.set(x, 2.8, z);
     scene.add(head);
     nav.block(x, z, 0.2, 0.2);
   }
-  for (const [x, z] of [[14, 22], [32, 22], [24, 8.2]]) {
+  for (const [x, z] of [
+    [14, 22],
+    [32, 22],
+    [24, 8.2],
+  ]) {
     box(scene, "#c49a6c", [1.8, 0.1, 0.5], [x, 0.42, z]);
     box(scene, "#c49a6c", [1.8, 0.4, 0.08], [x, 0.55, z + 0.24]);
     for (const s of [-0.7, 0.7]) box(scene, "#23231f", [0.08, 0.42, 0.4], [x + s, 0, z]);
@@ -323,7 +414,9 @@ export function buildScene(night: () => boolean) {
   // Clouds drift above the map
   const clouds = Array.from({ length: 6 }, (_, i) => {
     const c = group(scene, i * 13 - 12, 11 + (i % 3), -11 - (i % 2) * 5);
-    [0, 1, 2].forEach((k) => ball(c, "#ffffff", [1.1, 1.5, 0.9][k], [k * 1.3 - 1.3, k === 1 ? 0.3 : 0, 0], { shadow: false }));
+    [0, 1, 2].forEach((k) =>
+      ball(c, "#ffffff", [1.1, 1.5, 0.9][k], [k * 1.3 - 1.3, k === 1 ? 0.3 : 0, 0], { shadow: false }),
+    );
     c.scale.y = 0.6;
     return c;
   });

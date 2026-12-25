@@ -6,7 +6,7 @@ import { DESK_STAND } from "./places";
 export const DESK = { x: -0.4, z: -2.75 };
 
 /** Everything inside Ronit's room. Coordinates are the house's own, which sits at the origin. */
-export function buildRoom(parent: THREE.Object3D, nav: Nav) {
+export function buildRoom(parent: THREE.Object3D, nav: Nav, north: THREE.Group) {
   const F = 0.05;
 
   // Desk: the base stays put, the inner legs and everything on top move.
@@ -146,7 +146,7 @@ export function buildRoom(parent: THREE.Object3D, nav: Nav) {
   rug.scale.x = 1.2;
   const rug2 = cyl(parent, "#fff1e6", [1.1, 1.1, 0.018], [0.9, F, 0.7], { shadow: false }, 48);
   rug2.scale.x = 1.2;
-  const view = panel(parent, [1.9, 1.1], [2.6, 2.05, -3.39], (c, w, h) => {
+  const view = panel(north, [1.9, 1.1], [2.6, 2.05, -3.39], (c, w, h) => {
     const g = c.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, "#8fc4cf");
     g.addColorStop(1, "#ffe3c2");
@@ -170,7 +170,7 @@ export function buildRoom(parent: THREE.Object3D, nav: Nav) {
   });
   view.receiveShadow = false;
   const frame = (x: number, bg: string, lines: string[], act: string) => {
-    const f = group(parent, x, 1.95, -3.38);
+    const f = group(north, x, 1.95, -3.38);
     f.userData.act = act;
     box(f, "#8f5f38", [0.98, 0.74, 0.04], [0, -0.37, 0], { r: 0.02 });
     panel(f, [0.88, 0.64], [0, 0, 0.024], (c, w, h) => {

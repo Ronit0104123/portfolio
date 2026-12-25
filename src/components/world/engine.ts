@@ -1,20 +1,17 @@
 import * as THREE from "three";
+import { Orbit, FOV, type CameraAction, type View } from "./camera";
+import { bindGestures } from "./gestures";
 import { Avatar } from "./avatar";
 import { ball, box, ease, group } from "./kit";
 import type { Pt } from "./nav";
-import {
-  DESK_STAND,
-  LAND,
-  buildings,
-  type PlaceId,
-  type Target,
-} from "./places";
+import { DESK_STAND, LAND, buildings, type PlaceId, type Building, type Target } from "./places";
 import { DESK, buildRoom } from "./room";
 import { buildScene } from "./scene";
 
 export type Zone = PlaceId | "street";
 
 export type Events = {
+  preview: (place: Building | null) => void;
   zone: (z: Zone) => void;
   /** The avatar arrived somewhere that has something to show. */
   open: (id: Target) => void;
@@ -25,9 +22,6 @@ export type Events = {
   map: (on: boolean) => void;
 };
 
-type View = "follow" | "map" | "screen";
-
-const FOV = 35;
 const YAW = 0.5;
 const DUCK = [
   "Quack. Have you read the actual error message?",
@@ -70,7 +64,8 @@ export function createEngine(
 
   const world = buildScene(() => document.documentElement.dataset.theme === "dark");
   const { scene, nav, shells, sun } = world;
-  const room = buildRoom(world.house.g, nav);
+  if (touch) sun.shadow.mapSize.set(1024, 1024);
+  const room = buildRoom(world.house.g, nav, world.house.north);
   const me = new Avatar();
   scene.add(me.root);
   const pos = me.root.position;
@@ -98,10 +93,21 @@ export function createEngine(
   scene.add(ring);
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 500);
-  const look = new THREE.Vector3();
-  let view: View = calm ? "follow" : "map";
-  let yaw = 0;
-  let yawGoal = 0;
+  const orbit = new Orbit();
+  let view: View = "follow";
+  let panning = false;
+  let preview: Building | null = null;
+  function inspect(place: Building | null) {
+    html.tip.hidden = true;
+    preview = place;
+    on.preview(place);
+    if (place) orbit.inspect(place, camera.aspect);
+    else orbit.reset(view === "map", camera.aspect);
+  }
+  function command(action: CameraAction) {
+    if (action === "reset") return inspect(null);
+    orbit.command(action, view === "map", camera.aspect);
+  }
   let panelOpen = false;
   let shift = 0;
   let height = 74;
@@ -114,6 +120,11 @@ export function createEngine(
   let poked = 0;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   const keys = new Set<string>();
+  const stick = new THREE.Vector2();
+  function steer(x: number, y: number) {
+    if (!stick.lengthSq() && (x || y)) interrupt();
+    stick.set(x, y).clampLength(0, 1);
+  }
   const v = new THREE.Vector3();
 
   const place = (id: string) => shells.find((s) => s.id === id)!;
@@ -130,6 +141,12 @@ export function createEngine(
 
   function setView(next: View) {
     if (next === view) return;
+    if (view === "map" || next === "map") {
+      preview = null;
+      on.preview(null);
+      panning = false;
+      orbit.reset(next === "map", camera.aspect);
+    }
     view = next;
     on.map(next === "map");
   }
@@ -154,7 +171,8 @@ export function createEngine(
 
   function walk(to: Pt, then?: () => void) {
     interrupt();
-    setView("follow");
+    if (then || view !== "map") setView("follow");
+    else if (preview) inspect(null);
     path = nav.path(pos, to);
     let length = 0;
     let from: Pt = pos;
@@ -252,7 +270,12 @@ export function createEngine(
   /* ---------- input ---------- */
   const ray = new THREE.Raycaster();
   const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  let down: { x: number; y: number; yaw: number; moved: boolean } | null = null;
+  function selectable(obj: THREE.Object3D) {
+    if (obj === ring || obj instanceof THREE.LineSegments) return false;
+    for (let parent: THREE.Object3D | null = obj; parent; parent = parent.parent)
+      if (!parent.visible) return false;
+    return true;
+  }
 
   function aim(e: PointerEvent) {
     const r = canvas.getBoundingClientRect();
@@ -265,10 +288,10 @@ export function createEngine(
     aim(e);
     for (const hit of ray.intersectObjects(scene.children, true)) {
       let o: THREE.Object3D | null = hit.object;
-      if (o === ring || o instanceof THREE.LineSegments) continue;
+      if (!selectable(o)) continue;
       while (o && !o.userData.act) o = o.parent;
       const act = o?.userData.act as string | undefined;
-      if (act && act !== zone) return { act: act as Target };
+      if (act && (act !== zone || view === "map")) return { act: act as Target };
       // Poking the building you are standing in excites its machine instead.
       if (act && act !== "home" && !hit.object.userData.floor && hit.point.y > 0.2) place(act).poke();
       break;
@@ -287,7 +310,7 @@ export function createEngine(
     coffee: "Drink a coffee",
     lamp: "Lamp",
     duck: "Ask the duck",
-    ...Object.fromEntries(buildings.map((b) => [b.id, "Walk into " + b.name])),
+    ...Object.fromEntries(buildings.map((b) => [b.id, b.name + " · " + b.theme])),
   };
 
   function overMe(e: PointerEvent) {
@@ -295,18 +318,8 @@ export function createEngine(
     return ray.intersectObject(me.root, true).length > 0;
   }
 
-  function onDown(e: PointerEvent) {
-    down = { x: e.clientX, y: e.clientY, yaw: yawGoal, moved: false };
-  }
   let hovered = 0;
   function onMove(e: PointerEvent) {
-    if (down) {
-      const dx = e.clientX - down.x;
-      if (Math.hypot(dx, e.clientY - down.y) > 7) down.moved = true;
-      if (down.moved) yawGoal = Math.max(-0.45, Math.min(0.6, down.yaw - dx * 0.004));
-      html.tip.hidden = true;
-      return;
-    }
     // Raycasting on every pixel of movement is wasted work.
     if (e.pointerType !== "mouse" || e.timeStamp - hovered < 60) return;
     hovered = e.timeStamp;
@@ -316,28 +329,34 @@ export function createEngine(
     if (act) {
       const r = host.getBoundingClientRect();
       html.tip.textContent = act === "me" ? "That’s me" : NAMES[act];
-      html.tip.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 16}px)`;
+      html.tip.style.transform = `translate(${Math.min(e.clientX - r.left + 14, W - html.tip.offsetWidth - 8)}px, ${e.clientY - r.top + 16}px)`;
     }
   }
   function hoverAct(e: PointerEvent) {
     aim(e);
-    const hit = ray.intersectObjects(scene.children, true).find((h) => h.object !== ring);
+    const hit = ray.intersectObjects(scene.children, true).find((h) => selectable(h.object));
     let o: THREE.Object3D | null = hit?.object ?? null;
     while (o && !o.userData.act) o = o.parent;
     const act = o?.userData.act as string | undefined;
     return act === zone ? undefined : act;
   }
   function onUp(e: PointerEvent) {
-    const was = down;
-    down = null;
-    if (!was || was.moved || view === "screen") return;
+    if (view === "screen") return;
     if (overMe(e)) {
       me.greet();
       hop = 1;
-      on.say(["Hey! Pick a building and I’ll walk you there.", "Yes, that’s me. Taller in person.", "Want to see my desk? Ask for projects."][poked++ % 3]);
+      on.say(
+        [
+          "Hey! Pick a building and I’ll walk you there.",
+          "Yes, that’s me. Taller in person.",
+          "Want to see my desk? Ask for projects.",
+        ][poked++ % 3],
+      );
       return;
     }
     const { act, at } = pick(e);
+    const b = buildings.find((item) => item.id === act);
+    if (view === "map" && b) return inspect(b);
     if (act) return go(act);
     if (at && at.x > LAND.x0 && at.x < LAND.x1 && at.z > LAND.z0 && at.z < LAND.z1) {
       ring.position.set(at.x, 0.08, at.z);
@@ -346,7 +365,6 @@ export function createEngine(
     }
   }
   const onLeave = () => {
-    down = null;
     html.tip.hidden = true;
   };
   function typingSomewhere() {
@@ -355,23 +373,49 @@ export function createEngine(
   }
   function onKey(e: KeyboardEvent) {
     const k = e.key.toLowerCase();
-    if (!MOVES[k] || e.metaKey || e.ctrlKey || e.altKey || typingSomewhere() || panelOpen) return;
-    if (!visible) return;
+    if (!visible || e.metaKey || e.ctrlKey || e.altKey || typingSomewhere() || panelOpen) return;
+    const shortcuts: Record<string, CameraAction> = {
+      q: "left",
+      e: "right",
+      r: "reset",
+      "+": "in",
+      "=": "in",
+      "-": "out",
+      "[": "down",
+      "]": "up",
+    };
+    if (shortcuts[k]) {
+      e.preventDefault();
+      return command(shortcuts[k]);
+    }
+    if (k === "escape" && view === "map") {
+      if (preview) inspect(null);
+      else setView("follow");
+      return;
+    }
+    if (!MOVES[k]) return;
     e.preventDefault();
     if (!keys.size) {
       interrupt();
-      setView("follow");
+      if (preview) inspect(null);
     }
     keys.add(k);
   }
   const onKeyUp = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
-  const onBlur = () => keys.clear();
+  const onBlur = () => {
+    keys.clear();
+    stick.set(0, 0);
+  };
 
-  canvas.addEventListener("pointerdown", onDown);
-  canvas.addEventListener("pointermove", onMove);
-  canvas.addEventListener("pointerup", onUp);
-  canvas.addEventListener("pointercancel", onLeave);
-  canvas.addEventListener("pointerleave", onLeave);
+  const unbind = bindGestures(
+    canvas,
+    orbit,
+    () => view,
+    () => panning,
+    onMove,
+    onLeave,
+    onUp,
+  );
   window.addEventListener("keydown", onKey);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
@@ -384,7 +428,9 @@ export function createEngine(
     W = host.clientWidth || 1;
     H = host.clientHeight || 1;
     renderer.setSize(W, H);
+    const old = camera.aspect;
     camera.aspect = W / H;
+    if (view === "map" && old < 0.8 !== camera.aspect < 0.8) inspect(preview);
   }
   const sizer = new ResizeObserver(resize);
   sizer.observe(host);
@@ -394,7 +440,7 @@ export function createEngine(
     ([e]) => {
       visible = e.intersectionRatio > 0.45;
       drawn = e.isIntersecting;
-      if (!visible) keys.clear();
+      if (!visible) onBlur();
     },
     { threshold: [0, 0.45, 1] },
   );
@@ -405,7 +451,9 @@ export function createEngine(
     let dx = 0;
     let dz = 0;
     let speed = 0;
-    if (keys.size) {
+    if (keys.size || stick.lengthSq()) {
+      dx = stick.x;
+      dz = stick.y;
       for (const k of keys) {
         dx += MOVES[k][0];
         dz += MOVES[k][1];
@@ -413,7 +461,7 @@ export function createEngine(
       const len = Math.hypot(dx, dz);
       if (len) {
         // Up on the keyboard means away from the camera.
-        const a = YAW + yaw;
+        const a = orbit.angle;
         [dx, dz] = [(dx * Math.cos(a) + dz * Math.sin(a)) / len, (-dx * Math.sin(a) + dz * Math.cos(a)) / len];
         speed = zone === "street" ? 5.5 : 3.2;
       }
@@ -427,8 +475,8 @@ export function createEngine(
         const len = Math.hypot(dx, dz);
         if (len) me.heading = Math.atan2(dx, dz);
         if (len > remaining) {
-          pos.x += dx * remaining / len;
-          pos.z += dz * remaining / len;
+          pos.x += (dx * remaining) / len;
+          pos.z += (dz * remaining) / len;
           me.speed = pace;
           return;
         }
@@ -451,64 +499,67 @@ export function createEngine(
   }
 
   function frameCamera(dt: number, first: boolean) {
-    const indoors = zone !== "street";
     const aspect = W / H;
-    const tall = aspect < 0.8;
-    const goal = new THREE.Vector3();
+    const here = shells.find((s) => s.id === zone);
     const at = new THREE.Vector3();
-    yaw = ease(yaw, yawGoal, 8, dt);
+    let dist;
     if (view === "screen") {
       room.screen.getWorldPosition(at);
-      goal.copy(at);
-      goal.z += Math.min(1.9, Math.max(1, 1.75 / aspect));
+      dist = Math.min(1.9, Math.max(1, 1.75 / aspect));
+    } else if (here) {
+      at.set(here.x * 0.7 + pos.x * 0.3, 1, here.z * 0.7 + pos.z * 0.3);
+      dist = 15.5 * Math.max(1, Math.min(1.7, 1.15 / aspect));
     } else {
-      const here = shells.find((s) => s.id === zone);
-      let dist: number;
-      let tilt: number;
-      if (view === "map") {
-        at.set((LAND.x0 + LAND.x1) / 2, 0, (LAND.z0 + LAND.z1) / 2 + 1);
-        // Tall screens see the island end-on so it fills the height.
-        dist = tall ? Math.max(62, 66 / aspect) : Math.max(62, 98 / aspect);
-        tilt = 0.92;
-      } else if (indoors && here) {
-        // Frame the room, leaning a little towards the avatar.
-        at.set(here.x * 0.7 + pos.x * 0.3, 1, here.z * 0.7 + pos.z * 0.3);
-        dist = 15.5 * Math.max(1, Math.min(1.7, 1.15 / aspect));
-        tilt = 0.7;
-      } else {
-        at.set(pos.x, 1.4, pos.z - 0.6);
-        dist = 23 * Math.max(1, Math.min(1.35, 1 / aspect));
-        tilt = 0.66;
-      }
-      const a = (view === "map" ? (tall ? 1.32 : 0.12) : YAW) + yaw;
-      goal.set(
-        at.x + Math.sin(a) * Math.cos(tilt) * dist,
-        at.y + Math.sin(tilt) * dist,
-        at.z + Math.cos(a) * Math.cos(tilt) * dist,
-      );
+      at.set(pos.x, 1.4, pos.z);
+      dist = 23 * Math.max(1, Math.min(1.35, 1 / aspect));
     }
-    const s = first || calm ? 1e3 : view === "screen" ? 3.4 : 2.6;
-    camera.position.set(
-      ease(camera.position.x, goal.x, s, dt),
-      ease(camera.position.y, goal.y, s, dt),
-      ease(camera.position.z, goal.z, s, dt),
-    );
-    look.set(ease(look.x, at.x, s, dt), ease(look.y, at.y, s, dt), ease(look.z, at.z, s, dt));
-    camera.lookAt(look);
+    orbit.update(view, aspect, at, dist, dt, first || calm);
+    camera.position.copy(orbit.position);
+    camera.lookAt(orbit.look);
     // Slide the picture out from under an open panel.
     shift = ease(shift, panelOpen && view !== "screen" ? 1 : 0, 5, dt);
     const wide = W > 820;
-    camera.setViewOffset(W, H, wide ? shift * Math.min(270, W * 0.2) : 0, wide ? 0 : shift * H * 0.27, W, H);
+    const side = wide ? shift * Math.min(270, W * 0.2) : 0;
+    const lift = preview ? Math.min(80, H * 0.1) : wide ? 0 : shift * H * 0.27;
+    camera.setViewOffset(W, H, side, lift, W, H);
     // Standing between the camera and the monitor would block it.
     me.root.visible = view !== "screen" || camera.position.distanceTo(pos) > 2.6;
   }
 
+  // Displace nearby labels vertically as the map turns, keeping the controls clear.
+  const occupied: { x: number; y: number; w: number; h: number }[] = [];
   function put(el: HTMLElement, x: number, y: number, z: number, fit = false) {
     v.set(x, y, z).project(camera);
     const px = (v.x * 0.5 + 0.5) * W;
-    const half = fit ? el.offsetWidth / 2 + 8 : 0;
-    el.style.transform = `translate(-50%, -100%) translate(${Math.round(Math.max(half, Math.min(W - half, px)))}px, ${Math.round((0.5 - v.y * 0.5) * H)}px)`;
-    el.style.visibility = v.z < 1 && Math.abs(v.x) < 1.3 && Math.abs(v.y) < 1.2 ? "" : "hidden";
+    const w = el.offsetWidth,
+      h = el.offsetHeight;
+    const left = Math.min(W - w - 6, Math.max(6, px - w / 2));
+    const top = (0.5 - v.y * 0.5) * H - h;
+    if (v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.03 || Math.abs(v.y) > 1.1) {
+      el.style.visibility = "hidden";
+      return;
+    }
+    let yPos = top;
+    if (!fit) {
+      const free = [0, 1, -1, 2, -2, 3, -3]
+        .map((i) => top + i * (h + 5))
+        .find(
+          (y) =>
+            y >= 6 &&
+            y + h < H - 8 &&
+            !occupied.some(
+              (r) => left < r.x + r.w + 4 && left + w + 4 > r.x && y < r.y + r.h + 4 && y + h + 4 > r.y,
+            ),
+        );
+      if (free === undefined) {
+        el.style.visibility = "hidden";
+        return;
+      }
+      yPos = free;
+      occupied.push({ x: left, y: free, w, h });
+    }
+    el.style.transform = `translate(${Math.round(left)}px,${Math.round(yPos)}px)`;
+    el.style.visibility = "";
   }
 
   let last = 0;
@@ -544,6 +595,7 @@ export function createEngine(
     const here = shells.find((s) => Math.abs(pos.x - s.x) < s.w / 2 && Math.abs(pos.z - s.z) < s.d / 2);
     const next: Zone = here?.id ?? "street";
     if (next !== zone) {
+      stick.set(0, 0);
       zone = next;
       on.zone(zone);
     }
@@ -555,7 +607,7 @@ export function createEngine(
     // Duck waddles after the avatar.
     const gap = Math.hypot(pos.x - duck.position.x, pos.z - duck.position.z);
     if (gap > 1.3) {
-      const s = Math.min(1, (gap > 5 ? 9 : 3.6) * dt / gap);
+      const s = Math.min(1, ((gap > 5 ? 9 : 3.6) * dt) / gap);
       duck.rotation.y = Math.atan2(pos.x - duck.position.x, pos.z - duck.position.z);
       duck.position.x += (pos.x - duck.position.x) * s;
       duck.position.z += (pos.z - duck.position.z) * s;
@@ -574,6 +626,15 @@ export function createEngine(
     ring.scale.setScalar(2 - ring.material.opacity);
 
     frameCamera(dt, first);
+    camera.updateMatrixWorld();
+    // Cut away buildings between the lens and the avatar (or the selected landmark).
+    const subject = preview ? new THREE.Vector3(preview.x, 1.7, preview.z) : new THREE.Vector3(pos.x, 1, pos.z);
+    for (const s of shells)
+      s.reveal(
+        camera.position,
+        view === "map" && !preview ? null : subject,
+        preview?.id === s.id || (view !== "map" && zone === s.id),
+      );
     const span = view === "map" ? 34 : 17;
     if (sun.shadow.camera.right !== span) {
       Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span });
@@ -583,34 +644,57 @@ export function createEngine(
     sun.target.position.set(c.x, 0, c.z);
     sun.position.set(c.x + 16, 34, c.z + 17);
 
-    if (view === "map") for (const s of shells) {
-      const el = html.labels.get(s.id);
-      if (el) put(el, s.x, s.id === "home" ? 4.4 : 6.6, s.z);
+    if (view === "map" && !preview) {
+      occupied.length = 0;
+      occupied.push(
+        { x: 0, y: 0, w: Math.min(W * 0.76, 340), h: 76 },
+        { x: W - 110, y: 0, w: 110, h: 118 },
+        { x: (W - 350) / 2, y: H - 120, w: 350, h: 120 },
+      );
+      for (const s of shells) {
+        const el = html.labels.get(s.id);
+        if (el) put(el, s.x, s.id === "home" ? 4.4 : 6.6, s.z);
+      }
+      const mail = html.labels.get("mail");
+      if (mail) put(mail, 9.4, 2.2, 2.6);
+      const phone = html.labels.get("phone");
+      if (phone) put(phone, 4.2, 3.2, 7);
     }
-    const mail = html.labels.get("mail");
-    if (mail) put(mail, 9.4, 2.2, 2.6);
-    const phone = html.labels.get("phone");
-    if (phone) put(phone, 4.2, 3.2, 7);
     put(html.bubble, pos.x, me.pose === "lie" ? 1.5 : 1.95, pos.z, true);
     renderer.render(scene, camera);
   }
   renderer.setAnimationLoop(frame);
 
-  if (!calm)
-    later(1500, () => {
-      setView("follow");
-      later(900, () => me.greet());
-    });
-  else me.greet();
+  me.greet();
 
   return {
     go,
+    command,
+    inspect,
+    leaveRoom() {
+      if (zone === "home")
+        walk({ x: 5.7, z: 1.5 }, () => {
+          me.heading = Math.PI / 2;
+        });
+      else {
+        const b = buildings.find((b) => b.id === zone);
+        if (b)
+          walk({ x: b.x, z: b.z + 5 }, () => {
+            me.heading = 0;
+          });
+      }
+    },
+    steer,
+    setPan(value: boolean) {
+      panning = value;
+    },
     finishWalk,
     setDesk,
     say: on.say,
     toggleMap() {
       if (view === "map") return setView("follow");
       interrupt();
+      onBlur();
       setView("map");
     },
     /** Panel closed from the page: stay put, step the camera back. */
@@ -620,6 +704,7 @@ export function createEngine(
     },
     dispose() {
       renderer.setAnimationLoop(null);
+      unbind();
       timers.forEach(clearTimeout);
       sizer.disconnect();
       watcher.disconnect();
