@@ -13,11 +13,15 @@ export const socials = {
   linkedin: "https://www.linkedin.com/in/ronit-jain0104/",
   email: "ronitj0104@gmail.com",
 };
-/** Vapi assistant that answers as Ronit's AI. Vapi records calls, so say so wherever this appears. */
+/** Vapi assistant that answers in Ronit's cloned voice. Vapi records calls, so say so wherever this appears. */
 export const voiceLine = {
   tel: "+19294052244",
   label: "+1 929 405 2244",
-  note: "An AI agent answers, not me. It’s a US number, so calling from another country is an international call. Calls may be recorded.",
+  assistant: "613d1786-52a8-41ea-88ba-8f2ad5fbb171",
+  /** Public by design: Vapi only accepts it from https://ronitjain.dev, and only for the assistant above. */
+  key: "51313119-916d-45f1-9f50-6460764fa581",
+  note: "My AI clone answers in my voice, in English or Hindi. It isn’t me. Calls may be recorded.",
+  phoneNote: "It’s a US number, so calling from another country is an international call.",
 };
 export const nav = ["Projects", "Experience", "About", "Contact"].map(
   (label) => ({ label, href: "#" + label.toLowerCase() }),

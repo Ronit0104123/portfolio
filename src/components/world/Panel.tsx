@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, Footprints, Phone, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Footprints, X } from "lucide-react";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
 import { PromptTest } from "@/components/PromptTest";
+import { TalkButton } from "@/components/TalkButton";
 import { Desk } from "@/components/play/Desk";
 import { JobToy } from "@/components/play/JobToy";
 import { ProjectToy } from "@/components/play/ProjectToy";
@@ -159,10 +160,12 @@ function Content({ id }: { id: Target }) {
       <>
         <small>Voice agent · answers any time</small>
         <h2>Call my AI</h2>
-        <p>I build voice agents for a living, so I put one on my own phone line. It knows my work and projects.</p>
-        <a className="dial" href={"tel:" + voiceLine.tel}>
-          <Phone size={22} /> {voiceLine.label}
-        </a>
+        <p>
+          I build voice agents for a living, so I cloned my own voice and gave it a phone line. It knows my work and
+          projects.
+        </p>
+        <TalkButton />
+        <p>{voiceLine.note}</p>
         <strong>Try asking</strong>
         <p>
           “How did you cut failed calls in Conversa?”
@@ -171,7 +174,13 @@ function Content({ id }: { id: Target }) {
           <br />
           “Hindi mein baat kar sakte ho?”
         </p>
-        <p>{voiceLine.note}</p>
+        <strong>Rather use a phone?</strong>
+        <p>
+          <a className="tel" href={"tel:" + voiceLine.tel}>
+            {voiceLine.label}
+          </a>
+          . {voiceLine.phoneNote}
+        </p>
       </>
     );
   if (id === "shelf")

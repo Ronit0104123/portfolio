@@ -604,6 +604,74 @@ html:has(.computer[open]) {
   font-weight: 700;
   letter-spacing: -0.5px;
 }
+.talk {
+  max-width: 420px;
+  margin: 20px 0;
+}
+.talk .dial {
+  width: 100%;
+  margin: 0 0 10px;
+}
+.talk p {
+  margin: 0;
+}
+.talk-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  margin-bottom: 10px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  color: var(--color-text);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.talk-bar i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+.talk-bar i.speaking {
+  animation: talk 0.7s ease-in-out infinite alternate;
+}
+@keyframes talk {
+  to {
+    transform: scale(1.7);
+  }
+}
+.talk-bar time {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.talk-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+.talk-bar .hang {
+  padding: 0 14px;
+  border-color: transparent;
+  background: var(--color-accent);
+  color: #191916;
+}
+.talk-bar span + .hang {
+  margin-left: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-bar i.speaking {
+    animation: none;
+  }
+}
 .tel {
   font-weight: 650;
   text-decoration: underline;

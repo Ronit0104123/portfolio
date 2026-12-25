@@ -1,3 +1,4 @@
+import { callState } from "@/lib/call";
 import { effect } from "@/lib/effects";
 import * as THREE from "three";
 import { Orbit, FOV, type CameraAction, type View } from "./camera";
@@ -441,6 +442,11 @@ export function createEngine(
     const old = camera.aspect;
     camera.aspect = W / H;
     if (view === "map" && old < 0.8 !== camera.aspect < 0.8) inspect(preview);
+    // Resizing clears the canvas, and the loop is paused during a call.
+    if (callState().phase !== "idle") {
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+    }
   }
   const sizer = new ResizeObserver(resize);
   sizer.observe(host);
@@ -525,12 +531,6 @@ export function createEngine(
     }
     orbit.update(view, aspect, at, dist, dt, first || calm);
     camera.position.copy(orbit.position);
-    camera.lookAt(orbit.look);
-    // Slide the picture out from under an open panel.
-    shift = ease(shift, panelOpen && view !== "screen" ? 1 : 0, 5, dt);
-    const wide = W > 820;
-    const side = wide ? shift * Math.min(270, W * 0.2) : 0;
-    const lift = preview ? Math.min(80, H * 0.1) : wide ? 0 : shift * H * 0.27;
     // Glide over any closed building the camera would otherwise end up inside.
     if (view !== "screen")
       for (const s of shells) {
@@ -541,6 +541,12 @@ export function createEngine(
         const clear = s.top * (1 - THREE.MathUtils.smoothstep(gap, 1, 5)) * (1 - s.open);
         camera.position.y = Math.max(camera.position.y, clear);
       }
+    camera.lookAt(orbit.look);
+    // Slide the picture out from under an open panel.
+    shift = ease(shift, panelOpen && view !== "screen" ? 1 : 0, 5, dt);
+    const wide = W > 820;
+    const side = wide ? shift * Math.min(270, W * 0.2) : 0;
+    const lift = preview ? Math.min(80, H * 0.1) : wide ? 0 : shift * H * 0.27;
     camera.setViewOffset(W, H, side, lift, W, H);
     // Standing between the camera and the monitor would block it.
     me.root.visible = view !== "screen" || camera.position.distanceTo(pos) > 2.6;
@@ -588,7 +594,8 @@ export function createEngine(
   let alternate = false;
   let lastDoor = -Infinity;
   function frame(now: number) {
-    if (!drawn || document.hidden) {
+    // Hold still during a voice call: a backed-up graphics queue stalls the audio setup and the call drops.
+    if (!drawn || document.hidden || callState().phase !== "idle") {
       last = 0;
       return;
     }

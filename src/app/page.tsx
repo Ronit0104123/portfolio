@@ -271,11 +271,15 @@ export default function Home() {
             <CopyEmailButton email={socials.email} />
           </div>
           <p>
-            Or call my AI voice agent:{" "}
+            Or talk to my AI clone, free in your browser, at the phone booth on{" "}
+            <a className="tel" href="#top">
+              the map
+            </a>
+            . You can also call{" "}
             <a className="tel" href={"tel:" + voiceLine.tel}>
               {voiceLine.label}
             </a>
-            . {voiceLine.note}
+            . {voiceLine.phoneNote}
           </p>
           <Socials />
         </section>
