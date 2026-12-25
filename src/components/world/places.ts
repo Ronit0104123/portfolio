@@ -120,10 +120,11 @@ export const DESK_MAX = 120;
 export const DESK_STAND = 95;
 
 /** Turns "show me your projects" into somewhere to go. First match wins. */
-const intents: [RegExp, Target | "map" | "resume" | "sit" | "stand" | "night"][] = [
+export type Destination = Target | "map" | "resume" | "sit" | "stand" | "night" | "outside";
+const intents: [RegExp, Destination][] = [
   [/clippy|leet\s?code|you\s?tube|\byt\b|extension/, "clippy"],
   [/\bmap\b|overview|tour\b/, "map"],
-  [/\bcall\b|phone|\bring\b|speak/, "phone"],
+  [/outside|street|leave (the )?room/, "outside"],
   [/\bstand(ing)?\b|raise.*desk/, "stand"],
   [/\bsit\b|\blower\b/, "sit"],
   [/r[eé]sum[eé]|\bcv\b/, "resume"],
@@ -134,21 +135,28 @@ const intents: [RegExp, Target | "map" | "resume" | "sit" | "stand" | "night"][]
   [/just\s?execute|validat/, "justexecute"],
   [/page\s?lead|chatbot|leads?\b/, "pagelead"],
   [/vouch|review/, "vouch"],
+  [/\bcall\b|phone|\bring\b|speak/, "phone"],
   [/project|product|portfolio|laptop|computer|monitor|\bdesk\b|built|build|terminal/, "desk"],
   [/voice ai|experience|\bjobs?\b|work|career|intern/, "gnani"],
-  [/skill|about|educat|college|bits|stud(y|ied)|who are you|stack|book/, "shelf"],
+  [/skill|about|introduce|educat|college|bits|stud(y|ied)|who are you|stack|book/, "shelf"],
   [/voice agent/, "phone"],
-  [/contact|e-?mail|hire|hiring|reach|\btalk\b|mail|interview/, "mail"],
+  [/contact|linkedin|e-?mail|hire|hiring|reach|\btalk\b|mail|interview/, "mail"],
   [/everything|around/, "map"],
   [/coffee|drink|chai|\btea\b/, "coffee"],
   [/sleep|nap|\bbed\b|\brest\b/, "bed"],
   [/night|dark|\bday\b|light mode/, "night"],
   [/lamp|light/, "lamp"],
   [/duck|debug/, "duck"],
-  [/home|room|house|back/, "home"],
+  [/home|room|house|\bback\b|follow/, "home"],
 ];
 
 export function understand(text: string) {
-  const t = text.toLowerCase();
-  return intents.find(([pattern]) => pattern.test(t))?.[1];
+  const t = text.trim().toLowerCase().replace(/\s+/g, " ");
+  const building = buildings.find((b) =>
+    t.includes(b.name.toLowerCase()) || t.includes(b.theme.toLowerCase())
+  );
+  if (building) return building.id;
+  const match = intents.find(([pattern]) => pattern.test(t));
+  if (match) return match[1];
+  if (t.length >= 3) return buildings.find((b) => b.name.toLowerCase().startsWith(t))?.id;
 }

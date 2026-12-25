@@ -20,23 +20,48 @@ import {
   Footprints,
   Laptop,
   Map as MapIcon,
-  Send,
+  MapPin,
+  ArrowRight,
 } from "lucide-react";
 import { profile } from "@/lib/content";
 import type { Engine, Zone } from "./engine";
-import { DESK_MAX, DESK_MIN, buildings, understand, type Building, type Target } from "./places";
+import { DESK_MAX, DESK_MIN, buildings, understand, type Building, type Destination, type Target } from "./places";
 import { Panel } from "./Panel";
 
 // Only visitors whose browser cannot run the 3D world download this.
 const Desk = dynamic(() => import("../play/Desk").then((m) => m.Desk));
 
-const ASKS: [string, string][] = [
-  ["Projects", "show me your projects"],
-  ["Work", "where do you work?"],
-  ["Skills", "tell me about you"],
-  ["Call my AI", "can I call you?"],
-  ["Contact", "how do I contact you?"],
+const ASKS: [string, Destination][] = [
+  ["Projects", "desk"],
+  ["Work", "gnani"],
+  ["Skills", "shelf"],
+  ["Call my AI", "phone"],
+  ["Contact", "mail"],
 ];
+
+const ACTIONS: Record<Exclude<Destination, Building["id"]>, string> = {
+  desk: "Open the laptop · Projects and terminal",
+  home: "Walk back to my room",
+  shelf: "Visit the bookshelf · Skills and education",
+  mail: "Visit the post box · Contact me",
+  phone: "Visit the phone booth · Call my AI",
+  coffee: "Grab a coffee",
+  bed: "Take a nap",
+  lamp: "Switch the lamp",
+  duck: "Ask the rubber duck",
+  outside: "Go outside",
+  map: "View the full map",
+  resume: "Open my résumé in a new tab",
+  sit: "Lower the desk",
+  stand: "Raise the desk",
+  night: "Toggle dark mode",
+};
+
+function describe(destination: Destination) {
+  if (destination in ACTIONS) return ACTIONS[destination as keyof typeof ACTIONS];
+  const place = buildings.find((b) => b.id === destination)!;
+  return `Walk to ${place.name} · ${place.theme}`;
+}
 
 const REPLY: Partial<Record<Target, string>> = {
   desk: "Projects? They’re on my laptop. One second.",
@@ -79,6 +104,10 @@ export function World() {
   const [desk, setDesk] = useState(74);
   const [say, setSay] = useState({ text: "Hi, I’m Ronit. Where should we go?", n: 0 });
   const [ask, setAsk] = useState("");
+  const [noMatch, setNoMatch] = useState(false);
+  const destination = understand(ask);
+  const directions = useRef<HTMLInputElement>(null);
+  const dock = useRef<HTMLDivElement>(null);
 
   const speak = useCallback((text: string) => setSay((s) => ({ text, n: s.n + 1 })), []);
 
@@ -92,10 +121,10 @@ export function World() {
           // Signs are painted onto textures once, so the font has to be there first.
           document.fonts.load('700 40px "Geist Variable"').catch(() => null),
         ]);
-        if (!live || !host.current || !bubble.current || !tip.current) return;
+        if (!live || !host.current || !bubble.current || !tip.current || !dock.current) return;
         made = createEngine(
           host.current,
-          { labels: labels.current, bubble: bubble.current, tip: tip.current },
+          { labels: labels.current, bubble: bubble.current, tip: tip.current, dock: dock.current },
           {
             zone: setZone,
             open(id) {
@@ -155,14 +184,18 @@ export function World() {
     engine.current?.setDesk(Math.max(DESK_MIN, Math.min(DESK_MAX, cm)));
   }
 
-  function request(text: string) {
-    const what = understand(text);
+  function request(what: Destination) {
+    directions.current?.blur();
+    setNoMatch(false);
     setAsk("");
+    if (map && ["outside", "sit", "stand", "lamp", "duck"].includes(what)) engine.current?.toggleMap();
     switch (what) {
-      case undefined:
-        return speak("Not sure where that is. Try “projects”, “experience”, “skills” or “contact”.");
+      case "outside":
+        engine.current?.leaveRoom();
+        return speak(zone === "street" ? "We’re already outside." : "Let’s go outside.");
       case "map":
-        if (!map) engine.current?.toggleMap();
+        if (map) engine.current?.inspect(null);
+        else engine.current?.toggleMap();
         return speak("That’s the whole map. Pick a building.");
       case "resume":
         window.open(profile.resumeUrl, "_blank", "noopener");
@@ -367,7 +400,7 @@ export function World() {
         )}
       </div>
 
-      <div className="ask">
+      <div className="ask" ref={dock}>
         {map &&
           (preview ? (
             <div className="tour-stop" aria-live="polite">
@@ -410,30 +443,52 @@ export function World() {
               </p>
             </>
           ))}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (ask.trim()) {
-              e.currentTarget.querySelector("input")?.blur();
-              request(ask);
-            }
-          }}
-        >
-          <input
-            value={ask}
-            onChange={(e) => setAsk(e.target.value)}
-            placeholder="Try “show me your projects”"
-            aria-label="Tell Ronit where to go"
-            maxLength={80}
-            autoComplete="off"
-          />
-          <button type="submit" aria-label="Go">
-            <Send size={17} />
-          </button>
-        </form>
+        {!preview && (
+          <div className="directions">
+            <div className="route-hint" id="route-hint" role="status">
+              {destination ? describe(destination) : noMatch
+                ? "No match. Try “Clippy”, “projects” or “work”."
+                : "Type a place or action, like “Clippy” or “coffee”."}
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (destination) return request(destination);
+                setNoMatch(true);
+                directions.current?.focus();
+              }}
+            >
+              <MapPin size={18} aria-hidden="true" />
+              <input
+                ref={directions}
+                value={ask}
+                onChange={(e) => {
+                  setAsk(e.target.value);
+                  setNoMatch(false);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key !== "Escape") return;
+                  setAsk("");
+                  setNoMatch(false);
+                  e.currentTarget.blur();
+                }}
+                placeholder="Where to? Try “projects”"
+                aria-label="Tell Ronit where to go"
+                aria-describedby="route-hint"
+                aria-invalid={noMatch}
+                maxLength={80}
+                autoComplete="off"
+                enterKeyHint="go"
+              />
+              <button type="submit" aria-label="Go">
+                <ArrowRight size={20} />
+              </button>
+            </form>
+          </div>
+        )}
         <div className="asks">
-          {ASKS.map(([label, text]) => (
-            <button type="button" key={label} onClick={() => request(text)}>
+          {ASKS.map(([label, target]) => (
+            <button type="button" key={label} onClick={() => request(target)}>
               {label}
             </button>
           ))}

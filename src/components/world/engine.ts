@@ -50,6 +50,7 @@ export function createEngine(
     labels: Map<string, HTMLElement>;
     bubble: HTMLElement;
     tip: HTMLElement;
+    dock: HTMLElement;
   },
   on: Events,
 ) {
@@ -675,7 +676,7 @@ export function createEngine(
       occupied.push(
         { x: 0, y: 0, w: Math.min(W * 0.76, 340), h: 76 },
         { x: W - 110, y: 0, w: 110, h: 118 },
-        { x: (W - 350) / 2, y: H - 120, w: 350, h: 120 },
+        { x: (W - html.dock.offsetWidth) / 2, y: html.dock.offsetTop, w: html.dock.offsetWidth, h: html.dock.offsetHeight },
       );
       for (const s of shells) {
         const el = html.labels.get(s.id);

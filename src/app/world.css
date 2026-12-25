@@ -200,8 +200,31 @@
   opacity: 0;
   visibility: hidden;
 }
+.directions {
+  min-width: 0;
+}
+.route-hint {
+  display: none;
+  margin: 0 auto 9px;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 9px;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 550;
+  text-align: center;
+  text-wrap: balance;
+}
+.directions:focus-within .route-hint {
+  display: block;
+}
+.mapped .ask:has(.directions:focus-within) .map-hint {
+  display: none;
+}
 .ask form {
   display: flex;
+  align-items: center;
   height: 52px;
   border-radius: 14px;
   background: var(--color-bg-raised);
@@ -211,15 +234,26 @@
 .ask form:focus-within {
   outline: 3px solid var(--color-accent);
 }
+.ask form > svg {
+  margin-left: 14px;
+  color: var(--color-text-dim);
+}
 .ask input {
   flex: 1;
+  height: 100%;
+  color: var(--color-text);
+  caret-color: var(--color-accent);
   min-width: 0;
-  padding: 0 18px;
+  padding: 0 10px;
   background: none;
   outline: none;
   font-size: 16px;
 }
+.ask input::placeholder {
+  color: var(--color-text-dim);
+}
 .ask form button {
+  align-self: stretch;
   width: 54px;
   display: grid;
   place-items: center;
@@ -767,7 +801,6 @@ header :focus-visible {
 .panning .stage canvas {
   cursor: move !important;
 }
-.mapped .ask form,
 .mapped .ask > p:not(.map-hint),
 .mapped .who {
   display: none;
