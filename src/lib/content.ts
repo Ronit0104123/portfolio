@@ -13,6 +13,12 @@ export const socials = {
   linkedin: "https://www.linkedin.com/in/ronit-jain0104/",
   email: "ronitj0104@gmail.com",
 };
+/** Vapi assistant that answers as Ronit's AI. Vapi records calls, so say so wherever this appears. */
+export const voiceLine = {
+  tel: "+19294052244",
+  label: "+1 929 405 2244",
+  note: "An AI agent answers, not me. It’s a US number, so calling from another country is an international call. Calls may be recorded.",
+};
 export const nav = ["Projects", "Experience", "About", "Contact"].map(
   (label) => ({ label, href: "#" + label.toLowerCase() }),
 );

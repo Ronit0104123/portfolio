@@ -9,7 +9,7 @@ import {
 import { GithubIcon, LinkedinIcon, XIcon } from "@/components/icons";
 import { PromptTest } from "@/components/PromptTest";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Desk } from "@/components/play/Desk";
+import { World } from "@/components/world/World";
 import { ProjectToy } from "@/components/play/ProjectToy";
 import { JobToy } from "@/components/play/JobToy";
 import { CopyEmailButton } from "@/components/CopyEmailButton";
@@ -21,6 +21,7 @@ import {
   socials,
   experience,
   skills,
+  voiceLine,
 } from "@/lib/content";
 
 function Socials() {
@@ -83,26 +84,19 @@ export default function Home() {
           </details>
         </div>
       </header>
+      <World />
       <main className="wrap">
-        <section className="hero">
+        <section className="intro" id="intro">
+          <p>
+            At <a href="#experience">Gnani.ai</a>, I build voice agents for
+            telecom and finance. I expanded a collections agent to{" "}
+            <b>seven languages</b>. I work directly with clients to debug calls
+            in production.
+          </p>
           <div>
-            <div className="location">
-              <i />
-              Bengaluru, India
-            </div>
-            <h1>
-              Ronit Jain<span>.</span>
-            </h1>
-            <h2>{profile.role} · Voice AI</h2>
-            <p>
-              At <a href="#experience">Gnani.ai</a>, I build voice agents for
-              telecom and finance. I expanded a collections agent to{" "}
-              <b>seven languages</b>. I work directly with clients to debug
-              calls in production.
-            </p>
             <div className="actions">
               <a className="btn primary" href="#projects">
-                Explore my work <ArrowDown size={18} />
+                See my work <ArrowDown size={18} />
               </a>
               <a className="btn" href={"mailto:" + socials.email}>
                 Email me <Mail size={18} />
@@ -110,7 +104,6 @@ export default function Home() {
             </div>
             <Socials />
           </div>
-          <Desk />
         </section>
         <section id="projects">
           <h2>Selected projects</h2>
@@ -244,6 +237,13 @@ export default function Home() {
             <a href={"mailto:" + socials.email}>{socials.email}</a>
             <CopyEmailButton email={socials.email} />
           </div>
+          <p>
+            Or call my AI voice agent:{" "}
+            <a className="tel" href={"tel:" + voiceLine.tel}>
+              {voiceLine.label}
+            </a>
+            . {voiceLine.note}
+          </p>
           <Socials />
         </section>
       </main>

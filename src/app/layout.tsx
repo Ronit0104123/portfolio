@@ -4,6 +4,7 @@ import { CommandPalette } from "@/components/CommandPalette";
 import "@fontsource-variable/geist";
 import "./globals.css";
 import "./play.css";
+import "./world.css";
 
 const siteUrl = "https://ronitjain.dev";
 
